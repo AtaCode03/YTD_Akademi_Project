@@ -1,0 +1,66 @@
+# 🚀 YTD Akademi - Mühendislik Geliştirme Yol Haritası (Roadmap)
+
+Bu dosya, projenin "Authentication" (Kimlik Doğrulama) ve "Simulation" (Simülasyon) katmanlarını tamamlamak için gereken mühendislik adımlarını içerir.
+
+## ✅ Tamamlanan Aşamalar
+- [x] Veritabanı Şeması v1.1 (MS SQL Server)
+- [x] Entity Framework Core / Data Bridge kurulumu.
+- [x] Kayıt (Register) ve Giriş (Login) API'ları.
+- [x] 6 Haneli OTP (E-posta Doğrulama) Modal tasarımı ve mantığı.
+- [x] Google OAuth 2.0 Entegrasyonu (Login & Register).
+- [x] Dashboard Dinamik Veri Entegrasyonu (Ad & Bakiye).
+
+---
+
+## 🛠️ Gelecek Aşamalar (Eklenecekler)
+
+- [x] **Güvenli Çıkış (Logout):** Dashboard yan menüsüne çıkış butonu konulması ve anahtarların temizlenmesi. (TAMAMLANDI)
+- [x] **Akıllı Anasayfa:** `Home/Index` üzerinde kullanıcı giriş yapmışsa "Giriş Yap" yerine "Dashboard" butonunun gösterilmesi.
+- [x] **Google Profil Fotoğrafı:** Google'dan gelen görsel URL'sinin veritabanına kaydedilmesi. (TAMAMLANDI)
+
+- [x] SMTP Entegrasyonu (Gerçek E-posta)
+- [x] [appsettings.json](file:///c:/Users/ataka/OneDrive/Desktop/M%C3%BChendislikTasar%C4%B1m%C4%B12/Kodlar/appsettings.json) içine Gmail/Outlook SMTP ayarlarının eklenmesi.
+- [x] `IEmailService` arayüzünün yazılması.
+- [x] Kodun ekrana yazdırılması yerine gerçek mail olarak iletilmesi.
+
+### 2. Authorization (Yetkilendirme) Türü
+- [x] **JWT (JSON Web Token):** Terminal kısmına geçildiğinde güvenli API haberleşmesi için Token mimarisi. (TAMAMLANDI)
+- [x] **Cookie Auth:** Kullanıcının oturumda kalmasını sağlamak. (Hibrit Yapı Kuruldu)
+- [x] **Middleware / Guard:** Giriş yapmamış kullanıcıların `/Terminal` sayfasına erişmesini engellemek. (JWT Guard Eklendi)
+
+### 3. Şifre Güvenliği (Hardening)
+- [ ] **BCrypt.Net:** Mevcut SHA256 yapısından daha güçlü olan BCrypt şifreleme algoritmasına geçiş.
+- [ ] **Rate Limiting:** Üst üste çok fazla hatalı giriş denemesi yapan IP'lerin geçici olarak bloklanması.
+
+---
+
+## ⚡ Teknik Notlar
+- **Versiyon Kontrol:** KVKK ve Yasal Uyarı metinleri güncellendiğinde kullanıcıdan tekrar onay alınması için `KvkkAcceptedVersion` kontrolü her girişte yapılmalı.
+- **Performans:** Toplam işlem sayısı arttığında [KullaniciBilgileri](file:///c:/Users/ataka/OneDrive/Desktop/M%C3%BChendislikTasar%C4%B1m%C4%B12/Kodlar/Models/KullaniciBilgileri.cs#7-34) üzerindeki bakiye sorguları için Redis Caching düşünülebilir.
+
+### 🚩 Kritik Uyarılar (Teknik Borçlar)
+- **Oturum Süresi:** Şu anki sistemde tarayıcı kapandığında oturum düşer. `IsPersistent` cookie konfigürasyonu yapılmalı.
+- **Veri Bütünlüğü:** `KullaniciGiris` kaydı olup `Profil` kaydı olmayan hayalet kullanıcılar Dashboard'un çökmesine neden olabilir. (Google Login ile bu açık kapatıldı)
+
+## 🚀 Gelecek Adımlar (Yeni Hedef: Oyunlaştırılmış Eğitim)
+
+Kritik karar gereği, sisteme doğrudan borsa işlemleri eklemeden önce kullanıcıyı eğiten ve finansal okuryazarlığı bir oyun gibi sunan **"Borsa Akademisi"** katmanı önceliklendirilmiştir.
+
+### 🎮 7-8. Hafta: Borsa Akademisi & Oyunlaştırma (Sıradaki Hedef)
+- [ ] **Level System:** Kullanıcının "Çaylak Yatırımcı" seviyesinden başlayıp dersleri tamamladıkça borsa özelliklerinin kilidini açması.
+- [ ] **Interactive Ratios:** F/K (P/E) ve PD/DD (P/B) oranlarını interaktif karşılaştırmalar (kart oyunları gibi) ile öğreten modüller.
+- [ ] **Rewards & Badges:** Her tamamlanan ders için "Tecrübe Puanı (XP)" ve "Akademi Rozeti" kazanılması.
+- [ ] **Quiz Simulator:** Kullanıcının temel rasyoları anlayıp anlamadığını test eden kısa, ödüllü "Pop Quiz" sistemi.
+
+### 🏗️ 9-10. Hafta: Eğitimden Terminale Geçiş
+- [ ] **Demo Trading:** Akademide öğrenilen bilgilerin düşük riskli, rehberli bir ortamda test edilmesi.
+- [ ] **Matching Engine (LMAX):** Arka planda yüksek hızlı emir eşleme motorunun kurulması.
+
+### 📅 11-12. Hafta: Veri Akışı & Final
+- [ ] **KAP Haber Simülasyonu:** Haberlerin fiyat etkisini bir oyun mekaniği (News Shock) olarak entegre etmek.
+- [ ] **Final Terminal:** Tüm eğitim ve simülasyon araçlarının tek bir profesyonel panelde birleştirilmesi.
+
+---
+**Rapor:** Oyunlaştırma detayları ve eğitim modülleri için [FUTURE_ROADMAP.md](file:///c:/Users/ataka/OneDrive/Desktop/M%C3%BChendislikTasar%C4%B1m%C4%B12/Kodlar/FUTURE_ROADMAP.md) dosyasına bakabilirsiniz.
+**Hazırlayan:** Antigravity (AI Architect)  
+**Tarih:** 29 Mart 2026

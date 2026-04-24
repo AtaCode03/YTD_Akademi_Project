@@ -1,0 +1,20 @@
+ID;Kategori;Senaryo;Adýmlar;Beklenen Sonuç;öncelik
+1;Kayýt;Yeni Kullanýcý Kayýtý;"1. Ana sayfada 'Hemen Baþla' butonuna bas.
+2. Kayýt formunu doldur (Ad, E-posta, þifre).
+3. KVKK onayý ver ve 'Hesap Oluþtur'a bas.";E-posta doðrulama modalý açýlmalý ve e-posta adresine OTP kodu gitmeli.;Kritik
+2;Doðrulama;E-posta Doðrulama (OTP);"1. E-postaya gelen 6 haneli kodu kutucuklara gir.
+2. 'Doðrula ve Baþla' butonuna bas.";Doðrulama baþarýlý uyarýsý alýnmalý ve Login penceresine otomatik yönlendirilmeli;Kritik
+3;Giriþ;Baþarýlý Giriþ;"1. E-posta ve þifrenle giriþ yap.
+2. 'Beni Hatýrla' kutusunu iþaretleme.
+3. 'Giriþ Yap'a bas.";Dashboard sayfasýna yönlendirilmeli, isim ve bakiye doðru yüklenmeli.;Kritik
+4;Oturum;Beni Hatýrla (Kalýcý Oturum);"1. 'Beni Hatýrla' iþaretli þekilde giriþ yap.
+2. Tarayýcýyý tamamen kapat.
+3.Tarayýcýyý aç ve 'localhost:5049' adresine git.";Giriþ penceresini görmeden direkt Dashboard'a yönlendirilmeli.;Kritik
+5;Çýkýþ;Güvenli Çýkýþ;"1. Dashboard sayfasýnda sol menüden 'çýkýþ Yap'a týkla.
+2. Tarayýcýyý kapat/aç ve ana sayfaya git.";Ana sayfada kalýnmalý (Dashboard'a otomatik yönlendirmemeli) ve oturum çerezi temizlenmiþ olmalý.;Kritik
+6;Giriþ;Google OAuth ile Giriþ;"1. Giriþ penceresinde 'Google ile Devam Et'e bas.
+2. Google hesabýný seç.";Sisteme baþarýyla giriþ yapmalý ve Dashboard'a yönlendirmeli.;Normal
+7;Güvenlik;Þifre Kriterleri Kontrolü;"1. Kayýt olurken zayýf birþifre gir (örn: 12345).
+2. Kaydet'e bas.";Sistem 'En az 8 karakter, büyük harf, sembol...' uyarýsý vermeli.;Normal
+8;Güvenlik;OTP Süre Aþýmý;"1. Kayýt olduktan sonra 3 dakika bekle.
+2. Kodu girip doðrula.";Kodun süresi doldu' uyarýsý alýnmalý.;Düþük

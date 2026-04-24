@@ -1,0 +1,1459 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html class="dark scroll-smooth" style="scroll-padding-top: 100px;" lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>YTD AKADEMİ - Mühendislik Hassasiyetiyle Borsa Eğitimi</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            DEFAULT: "#1D2B4D",
+                            dark: "#0F172A",
+                            light: "#2A3F70"
+                        },
+                        emerald: {
+                            DEFAULT: "#10B981",
+                            hover: "#059669",
+                            light: "#34D399"
+                        },
+                        surface: "#0F172A",
+                        "surface-container": "#1E293B",
+                        "on-surface": "#F8FAFC",
+                        "on-surface-variant": "#94A3B8"
+                    },
+                    fontFamily: {
+                        body: ["Inter", "sans-serif"],
+                        display: ["Inter", "sans-serif"]
+                    },
+                    animation: {
+                        'pulse-glow': 'pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'flow-down': 'flow-down 3s linear infinite',
+                    },
+                    keyframes: {
+                        'pulse-glow': {
+                            '0%, 100%': { opacity: 1, boxShadow: '0 0 15px rgba(16, 185, 129, 0.4)' },
+                            '50%': { opacity: .8, boxShadow: '0 0 5px rgba(16, 185, 129, 0.1)' },
+                        },
+                        'flow-down': {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Antigravity Custom Styles */
+        @@keyframes anti-gravity-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .zero-g-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: #10B981;
+            pointer-events: none;
+            opacity: 0;
+            box-shadow: 0 0 10px #10B981, 0 0 20px #10B981;
+        }
+        @@keyframes shockwave {
+            0% { transform: scale(0.5); opacity: 1; border-width: 2px; }
+            100% { transform: scale(3); opacity: 0; border-width: 0px; }
+        }
+        .animate-shockwave {
+            animation: shockwave 0.6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+        @@keyframes float-up-fade {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-40px) scale(0); opacity: 0; }
+        }
+        
+        /* Custom scrollbar for modal */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.4);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.8);
+        }
+        
+        body { font-family: 'Inter', sans-serif; background-color: #0F172A; color: #F8FAFC; }
+        .grid-bg {
+            background-image: linear-gradient(to right, rgba(29,43,77,0.5) 1px, transparent 1px), 
+                              linear-gradient(to bottom, rgba(29,43,77,0.5) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+        }
+        .data-stream-vertical {
+            background: linear-gradient(180deg, rgba(16,185,129,0) 0%, rgba(16,185,129,0.2) 50%, rgba(16,185,129,0) 100%);
+            width: 2px;
+            height: 100px;
+            position: absolute;
+            animation: flow-down 3s linear infinite;
+        }
+        .terminal-code { font-family: monospace; }
+        /* Range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px; width: 16px;
+            border-radius: 50%;
+            background: #10B981;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(16,185,129,0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px;
+            cursor: pointer;
+            background: #1D2B4D;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald/30 selection:text-emerald-light overflow-x-hidden">
+
+<!-- Floating YTD Bot (Bottom Right) -->
+<div class="fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-3 group cursor-pointer">
+    <div class="bg-navy border border-emerald/20 p-4 rounded-2xl rounded-br-none shadow-[0_10px_30px_rgba(16,185,129,0.15)] opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0 text-sm">
+        <p class="font-medium text-emerald-light">YTD Bot</p>
+        <p class="text-on-surface-variant mt-1">Bugün hangi hisseyi analiz edelim?</p>
+    </div>
+    <div class="w-14 h-14 bg-emerald rounded-full flex items-center justify-center shadow-lg hover:bg-emerald-hover transition-colors animate-pulse-glow">
+        <span class="material-symbols-outlined text-navy font-bold text-2xl">smart_toy</span>
+    </div>
+</div>
+
+<!-- Top Navigation (Frosted Glass) -->
+<nav class="fixed top-0 w-full z-50 bg-navy/80 backdrop-blur-md border-b border-white/5 transition-all">
+    <div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto h-20">
+        <div class="flex items-center">
+            <img alt="YTD AKADEMİ Logo" class="w-auto object-contain h-24 drop-shadow-[0_0_10px_rgba(16,185,129,0.2)]" src="/images/Logo_4_backgroundYok.png" />
+            <span class="font-display font-extrabold text-3xl tracking-tight text-emerald whitespace-nowrap -ml-4">YTD AKADEMİ</span>
+        </div>
+        <div class="hidden md:flex items-center gap-8">
+            <a class="font-medium text-sm text-on-surface hover:text-emerald transition-colors" href="#analiz">Analiz</a>
+            <a class="font-medium text-sm text-on-surface hover:text-emerald transition-colors" href="#egitimler">Eğitimler</a>
+            <a class="font-medium text-sm text-on-surface hover:text-emerald transition-colors" href="#hakkimizda">Hakkımızda</a>
+        </div>
+        <button id="openLoginBtn" class="inline-block bg-emerald text-navy px-8 py-2.5 font-bold text-sm rounded-lg hover:bg-emerald-hover transition-all uppercase tracking-wider animate-pulse-glow">
+            GİRİŞ YAP
+        </button>
+    </div>
+</nav>
+
+<!-- Main Header Section -->
+<main class="relative pt-28 pb-16 min-h-screen flex flex-col justify-center overflow-hidden">
+    <div class="absolute inset-0 grid-bg opacity-40 pointer-events-none z-0"></div>
+    
+    <!-- Background Data Streams -->
+    <div class="absolute left-[20%] top-0 h-full w-px bg-white/5 z-0"><div class="data-stream-vertical"></div></div>
+    <div class="absolute right-[30%] top-0 h-full w-px bg-white/5 z-0"><div class="data-stream-vertical" style="animation-delay: 1.5s;"></div></div>
+    
+    <!-- Glowing Connection Line between Button and Dashboard -->
+    <div class="hidden lg:block absolute left-[30%] top-[65%] w-[30%] h-px bg-gradient-to-r from-emerald/0 via-emerald to-transparent shadow-[0_0_20px_rgba(16,185,129,0.9)] z-0 opacity-50 overflow-hidden">
+        <div class="w-10 h-full bg-white shadow-[0_0_15px_#fff] animate-[slideRight_2s_linear_infinite]" style="animation: scroll-right 2s linear infinite;"></div>
+    </div>
+    <style>
+        @@keyframes scroll-right { 0% { transform: translateX(-100px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateX(400px); opacity: 0; } }
+    </style>
+
+    <div class="max-w-7xl mx-auto px-8 w-full relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Text Content -->
+        <div class="lg:col-span-6 space-y-8 relative z-20">
+            <div class="space-y-4">
+                <span class="text-emerald text-xs font-bold uppercase tracking-widest px-3 py-1 bg-emerald/10 border border-emerald/20 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.1)]">
+                    ÖĞREN, UYGULA, KAZAN
+                </span>
+                <h1 class="text-5xl md:text-7xl font-display font-extrabold tracking-tight leading-[1.1] text-white">
+                    Piyasanın Mimarı Ol:<br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-light to-emerald">
+                        Mühendislik Hassasiyetiyle
+                    </span><br/>Borsa Eğitimi.
+                </h1>
+                <p class="text-on-surface-variant text-lg max-w-xl leading-relaxed">
+                    Bağımsız analistler için profesyonel düzeyde bir sanal alan. Taktiksel okuryazarlık çerçevemizle bireysel meraktan kurumsal hassasiyete geçiş yapın.
+                </p>
+            </div>
+            
+            <div class="flex flex-wrap gap-4 pt-4">
+                <button id="heroStartBtn" class="bg-emerald text-navy font-bold px-8 py-4 rounded-lg flex items-center gap-2 hover:bg-emerald-hover hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] relative z-20 group">
+                    Hemen Başla
+                    <span class="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </button>
+                <button onclick="document.getElementById('videoModal').classList.remove('hidden'); document.getElementById('videoModal').classList.remove('opacity-0');" class="bg-surface-container text-white font-bold px-8 py-4 rounded-lg border border-white/10 hover:bg-navy-light hover:border-emerald/50 transition-all hover:scale-105 active:scale-95 relative z-20">
+                    Örnek Ders İzle
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Terminal Visual -->
+        <div class="lg:col-span-6 relative z-10 hover:scale-[1.02] transition-transform duration-500">
+            <div class="absolute -inset-1 bg-gradient-to-r from-emerald/30 to-navy-light blur-2xl opacity-40 rounded-3xl"></div>
+            
+            <div class="relative bg-navy border border-white/10 rounded-2xl shadow-[0_20px_50px_rgba(16,185,129,0.1)] overflow-hidden backdrop-blur-md flex flex-col group">
+                <!-- Status Bar -->
+                <div class="bg-navy-dark px-4 py-3 border-b border-white/5 flex items-center justify-between relative z-30">
+                    <div class="flex gap-2">
+                        <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                        <div class="w-3 h-3 rounded-full bg-emerald/80"></div>
+                    </div>
+                </div>
+                
+                <!-- Hybrid Dashboard Body -->
+                <div class="relative h-[400px] overflow-hidden bg-gradient-to-br from-[#121B32] to-navy-dark flex items-end">
+                    
+                    <!-- Subtle Grid for Chart -->
+                    <div class="absolute inset-0 z-0 opacity-[0.05]" style="background-image: linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px); background-size: 30px 30px;"></div>
+
+                    <!-- Fake Chart SVG -->
+                    <div class="absolute inset-x-0 bottom-0 top-10 z-10 flex items-end opacity-90">
+                        <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#10B981" stop-opacity="0.25" />
+                                    <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+                                </linearGradient>
+                            </defs>
+                            <path class="animate-[dash_6s_ease-out_forwards]" stroke-dasharray="300" stroke-dashoffset="0" d="M0,80 Q10,75 20,85 T40,65 T60,45 T80,30 T100,5" fill="none" stroke="#10B981" stroke-width="0.8" style="filter: drop-shadow(0 0 4px rgba(16,185,129,0.8));" />
+                            <path d="M0,80 Q10,75 20,85 T40,65 T60,45 T80,30 T100,5 L100,100 L0,100 Z" fill="url(#chart-grad)" />
+                        </svg>
+                        
+                        <!-- Candlesticks (Visual representation) -->
+                        <div class="absolute inset-x-0 bottom-0 top-[10%] flex justify-between px-6 pb-2 items-end opacity-80 z-20">
+                            <!-- Candle -->
+                            <div class="w-2 h-[20%] bg-emerald rounded-sm relative"><div class="absolute w-px h-[150%] bg-emerald left-1/2 -ml-[0.5px] -top-1/4"></div></div>
+                            <!-- Candle -->
+                            <div class="w-2 h-[15%] bg-red-400 rounded-sm relative"><div class="absolute w-px h-[180%] bg-red-400 left-1/2 -ml-[0.5px] -top-1/3"></div></div>
+                            <!-- Candle -->
+                            <div class="w-2 h-[30%] bg-emerald rounded-sm relative"><div class="absolute w-px h-[130%] bg-emerald left-1/2 -ml-[0.5px] -top-1/4"></div></div>
+                            <!-- Candle -->
+                            <div class="w-2 h-[25%] bg-red-400 rounded-sm relative"><div class="absolute w-px h-[140%] bg-red-400 left-1/2 -ml-[0.5px] -top-1/5"></div></div>
+                            <!-- Candle -->
+                            <div class="w-2 h-[45%] bg-emerald rounded-sm relative"><div class="absolute w-px h-[120%] bg-emerald left-1/2 -ml-[0.5px] -top-8"></div></div>
+                            <!-- Candle -->
+                            <div class="w-2 h-[35%] bg-emerald rounded-sm relative"><div class="absolute w-px h-[160%] bg-emerald left-1/2 -ml-[0.5px] -top-10"></div></div>
+                            <!-- Candle -->
+                            <div class="w-2 h-[60%] bg-emerald rounded-sm relative drop-shadow-[0_0_8px_rgba(16,185,129,1)] shadow-[0_0_15px_#10B981]"><div class="absolute w-px h-[130%] bg-emerald left-1/2 -ml-[0.5px] -top-8"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Action Cards -->
+                    
+                    <!-- Card A (Learning Box) -->
+                    <div class="absolute top-12 left-6 bg-navy/80 backdrop-blur-lg border border-emerald/40 p-4 rounded-xl shadow-lg flex items-center gap-3 z-30 transform hover:-translate-y-1 transition-transform duration-300">
+                        <div class="w-10 h-10 rounded-full bg-emerald/20 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-emerald text-lg">school</span>
+                        </div>
+                        <div>
+                            <p class="text-[9px] text-emerald-light font-bold uppercase tracking-widest mb-0.5">YENİ DERS TAMAMLANDI</p>
+                            <p class="text-white text-sm font-semibold">Temel Analiz 101</p>
+                        </div>
+                    </div>
+
+                    <!-- Card B (Reward Box) -->
+                    <div class="absolute bottom-16 right-6 bg-gradient-to-r from-[#E9C349]/10 to-transparent backdrop-blur-md border border-[#E9C349]/30 p-4 rounded-xl shadow-[0_0_25px_rgba(233,195,73,0.15)] flex items-center gap-3 z-30 transform hover:-translate-y-1 transition-transform duration-300">
+                        <div class="w-10 h-10 rounded-full bg-[#E9C349]/20 flex items-center justify-center shadow-[0_0_15px_rgba(233,195,73,0.4)]">
+                            <span class="material-symbols-outlined text-[#E9C349] text-lg">redeem</span>
+                        </div>
+                        <div>
+                            <p class="text-[9px] text-[#E9C349] font-bold uppercase tracking-widest mb-0.5">ÖDÜL KAZANILDI</p>
+                            <p class="text-white text-[13px] font-semibold">+10.000 TL Simülasyon Bakiyesi Eklendi!</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<section class="border-t border-white/5 bg-navy-dark py-24 relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.5)]">
+    <div class="max-w-7xl mx-auto px-8">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <!-- UX Core: Progressive Capital Sandbox Widget -->
+            <div class="bg-surface-container p-8 rounded-3xl border border-white/5 hover:border-emerald/30 transition-all group relative overflow-hidden flex flex-col justify-between shadow-2xl">
+                
+                <!-- Background decoration -->
+                <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald/10 rounded-full blur-3xl group-hover:bg-emerald/20 transition-all duration-700 pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col h-full justify-between space-y-8">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-display font-bold text-2xl text-white drop-shadow-sm">Simülasyon Bütçesi</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-emerald/10 flex items-center justify-center border border-emerald/20 shadow-[0_0_15px_rgba(16,185,129,0.15)] flex-shrink-0">
+                            <span class="material-symbols-outlined text-emerald text-xl">account_balance_wallet</span>
+                        </div>
+                    </div>
+
+                    <!-- Balance Display -->
+                    <div class="text-center bg-gradient-to-b from-[#0F172A] to-[#16213D]/50 border border-white/5 rounded-2xl py-10 shadow-inner relative overflow-hidden group-hover:border-emerald/20 transition-all duration-500">
+                        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.08)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
+                        <div class="text-on-surface-variant text-[11px] uppercase tracking-[0.2em] font-bold mb-3 relative z-10">Kullanılabilir Bakiye</div>
+                        <div class="text-5xl font-display font-extrabold text-white tracking-tight drop-shadow-[0_0_20px_rgba(16,185,129,0.3)] relative z-10">₺25.000</div>
+                        <div class="text-emerald-light text-[11px] font-bold mt-4 uppercase tracking-[0.1em] flex items-center justify-center gap-2 relative z-10">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald animate-[pulse-glow_2s_infinite]"></span> Eğitime Başlamaya Hazır
+                        </div>
+                    </div>
+                    
+                    <!-- Progress & Unlock Section -->
+                    <div class="bg-gradient-to-br from-navy to-navy-dark border border-white/10 rounded-2xl p-6 relative overflow-hidden shadow-lg mt-auto hover:border-emerald/40 transition-colors">
+                        <!-- Glowing accent -->
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-emerald/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+                        
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-end mb-4">
+                                <div>
+                                    <h4 class="text-white font-bold text-sm mb-1">Temel Analiz 101</h4>
+                                    <p class="text-[11px] text-on-surface-variant">Sıradaki modülü tamamla, bütçeni artır.</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[9px] text-emerald font-bold uppercase tracking-widest mb-1">ÖDÜL</div>
+                                    <div class="text-white font-bold text-sm tracking-wide">+₺15.000</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Custom Gamified Progress Bar -->
+                            <div class="w-full h-2.5 bg-[#0F172A] rounded-full overflow-hidden shadow-inner mb-6 border border-white/5">
+                                <div class="h-full bg-gradient-to-r from-emerald-light to-emerald w-[25%] relative shadow-[0_0_10px_rgba(16,185,129,0.5)]">
+                                    <div class="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.2)_25%,rgba(255,255,255,0.2)_50%,transparent_50%,transparent_75%,rgba(255,255,255,0.2)_75%,rgba(255,255,255,0.2)_100%)] bg-[length:10px_10px] opacity-50"></div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="document.getElementById('openLoginBtn').click()" class="w-full bg-emerald text-navy font-bold text-sm py-3.5 rounded-xl hover:bg-emerald-hover hover:scale-[1.02] active:scale-95 transition-all shadow-[0_0_20px_rgba(16,185,129,0.2)] flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-[20px]">play_circle</span>
+                                Eğitime Devam Et
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The Hook: IPO Analysis Section -->
+            <div id="analiz" class="relative bg-surface-container/80 backdrop-blur-2xl p-0 pb-6 rounded-3xl border border-white/5 hover:border-emerald/20 transition-all duration-700 group col-span-1 md:col-span-2 flex flex-col h-auto min-h-fit shadow-[0_0_50px_rgba(0,0,0,0.4)] mt-12 md:mt-0">
+                <div class="p-8 relative z-20 flex flex-col h-full">
+                    <div class="text-center mb-10">
+                        <span class="text-emerald text-[10px] font-bold uppercase tracking-[0.3em] bg-emerald/10 px-4 py-1.5 rounded-full border border-emerald/20">Teknoloji İş Akışı</span>
+                        <h3 class="font-display font-black text-3xl text-white mt-4 drop-shadow-md tracking-tight small-caps">Yapay Zeka Destekli Halka Arz Analizi</h3>
+                        <p class="text-sm text-on-surface-variant mt-2 max-w-2xl mx-auto">Sistemimiz karmaşık arz verilerini 3 aşamalı bir mühendislik filtresinden geçirerek sana sunar.</p>
+                    </div>
+
+                    <!-- Step-by-Step Layout -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 relative">
+                        <!-- Connecting Line (Desktop) -->
+                        <div class="hidden lg:block absolute top-[40px] left-[10%] right-[10%] h-px bg-gradient-to-r from-transparent via-emerald/30 to-transparent z-0"></div>
+
+                        <!-- Step 1 -->
+                        <div class="relative z-10 flex flex-col items-center text-center group/step">
+                            <div class="w-20 h-20 rounded-2xl bg-navy border border-white/10 flex items-center justify-center mb-6 shadow-xl group-hover/step:border-emerald/50 group-hover/step:shadow-[0_0_20px_rgba(16,185,129,0.2)] transition-all transform group-hover/step:-translate-y-2">
+                                <span class="material-symbols-outlined text-emerald text-4xl">travel_explore</span>
+                                <div class="absolute -top-2 -right-2 w-6 h-6 bg-emerald rounded-full flex items-center justify-center text-navy font-black text-xs">1</div>
+                            </div>
+                            <h4 class="text-white font-bold text-lg mb-2">Veri Madenciliği</h4>
+                            <p class="text-xs text-on-surface-variant leading-relaxed px-4">NLP algoritmalarımız sosyal medya, forumlar ve haber akışlarını tarayarak piyasa duyarlılığını (sentiment) ölçer.</p>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="relative z-10 flex flex-col items-center text-center group/step">
+                            <div class="w-20 h-20 rounded-2xl bg-navy border border-white/10 flex items-center justify-center mb-6 shadow-xl group-hover/step:border-emerald/50 group-hover/step:shadow-[0_0_20px_rgba(16,185,129,0.2)] transition-all transform group-hover/step:-translate-y-2">
+                                <span class="material-symbols-outlined text-emerald text-4xl">memory</span>
+                                <div class="absolute -top-2 -right-2 w-6 h-6 bg-emerald rounded-full flex items-center justify-center text-navy font-black text-xs">2</div>
+                            </div>
+                            <h4 class="text-white font-bold text-lg mb-2">Tahmin Modelleme</h4>
+                            <p class="text-xs text-on-surface-variant leading-relaxed px-4">Talep yoğunluğu ve kurumsal ilgi verileri, tarihsel korelasyon modellerimizle işlenerek olası dağıtım miktarı hesaplanır.</p>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="relative z-10 flex flex-col items-center text-center group/step">
+                            <div class="w-20 h-20 rounded-2xl bg-navy border border-white/10 flex items-center justify-center mb-6 shadow-xl group-hover/step:border-emerald/50 group-hover/step:shadow-[0_0_20px_rgba(16,185,129,0.2)] transition-all transform group-hover/step:-translate-y-2">
+                                <span class="material-symbols-outlined text-emerald text-4xl">dashboard_customize</span>
+                                <div class="absolute -top-2 -right-2 w-6 h-6 bg-emerald rounded-full flex items-center justify-center text-navy font-black text-xs">3</div>
+                            </div>
+                            <h4 class="text-white font-bold text-lg mb-2">Strateji Üretimi</h4>
+                            <p class="text-xs text-on-surface-variant leading-relaxed px-4">Elde edilen veriler, senin simülasyon bakiyene en uygun katılım stratejisine dönüştürülür ve terminaline iletilir.</p>
+                        </div>
+                    </div>
+
+                    <!-- Section footer spacing -->
+                    <div class="mt-8"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</section>
+
+<!-- Curriculum Section -->
+<section id="egitimler" class="py-24 bg-[#0B111E] relative border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-8 relative z-10">
+        
+        <!-- Section Header -->
+        <div class="flex flex-col items-center mb-16">
+            <h2 class="text-3xl md:text-5xl font-display font-bold text-white mb-4 tracking-[-0.02em]">Müfredat Bölümleri</h2>
+            <!-- Emerald Underline Accent -->
+            <div class="h-[3px] w-20 bg-[#4ADE80] rounded-full shadow-[0_0_10px_rgba(74,222,128,0.3)]"></div>
+        </div>
+
+        <!-- Course Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            
+            <!-- Card 1 -->
+            <div class="bg-[#151A22] border border-white/5 rounded-2xl p-7 hover:border-[#E9C349]/30 transition-all duration-300 hover:-translate-y-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] group flex flex-col justify-between">
+                <div>
+                    <!-- Icon Box -->
+                    <div class="w-10 h-10 rounded-[10px] bg-[#E9C349]/10 flex items-center justify-center mb-6">
+                        <span class="material-symbols-outlined text-[#E9C349] text-[20px]">apartment</span>
+                    </div>
+                    
+                    <h4 class="text-white font-bold text-[17px] mb-3 group-hover:text-[#E9C349] transition-colors">Borsa Temelleri</h4>
+                    <p class="text-on-surface-variant text-[13px] leading-relaxed mb-8">
+                        Tarihçe, piyasa işleyişi ve temel ticaret mantığı üzerine kapsamlı giriş.
+                    </p>
+                </div>
+                
+                <div class="text-[#E9C349] font-mono text-[9px] uppercase font-bold tracking-[0.2em]">
+                    8 DERS <span class="mx-1">•</span> TEMEL SEVİYE
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-[#151A22] border border-white/5 rounded-2xl p-7 hover:border-[#E9C349]/30 transition-all duration-300 hover:-translate-y-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] group flex flex-col justify-between">
+                <div>
+                    <!-- Icon Box -->
+                    <div class="w-10 h-10 rounded-[10px] bg-[#E9C349]/10 flex items-center justify-center mb-6">
+                        <span class="material-symbols-outlined text-[#E9C349] text-[20px]">show_chart</span>
+                    </div>
+                    
+                    <h4 class="text-white font-bold text-[17px] mb-3 group-hover:text-[#E9C349] transition-colors">Teknik Analiz</h4>
+                    <p class="text-on-surface-variant text-[13px] leading-relaxed mb-8">
+                        Grafik formasyonları, indikatörler ve hacim odaklı piyasa okuma teknikleri.
+                    </p>
+                </div>
+                
+                <div class="text-[#E9C349] font-mono text-[9px] uppercase font-bold tracking-[0.2em]">
+                    12 DERS <span class="mx-1">•</span> İLERİ SEVİYE
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-[#151A22] border border-white/5 rounded-2xl p-7 hover:border-[#E9C349]/30 transition-all duration-300 hover:-translate-y-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] group flex flex-col justify-between">
+                <div>
+                    <!-- Icon Box -->
+                    <div class="w-10 h-10 rounded-[10px] bg-[#E9C349]/10 flex items-center justify-center mb-6">
+                        <span class="material-symbols-outlined text-[#E9C349] text-[20px]">manage_search</span>
+                    </div>
+                    
+                    <h4 class="text-white font-bold text-[17px] mb-3 group-hover:text-[#E9C349] transition-colors">Temel Analiz</h4>
+                    <p class="text-on-surface-variant text-[13px] leading-relaxed mb-8">
+                        Bilanço okuma, rasyo analizleri ve şirket değerleme metotları.
+                    </p>
+                </div>
+                
+                <div class="text-[#E9C349] font-mono text-[9px] uppercase font-bold tracking-[0.2em]">
+                    10 DERS <span class="mx-1">•</span> PROFESYONEL
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="bg-[#151A22] border border-white/5 rounded-2xl p-7 hover:border-[#E9C349]/30 transition-all duration-300 hover:-translate-y-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] group flex flex-col justify-between">
+                <div>
+                    <!-- Icon Box -->
+                    <div class="w-10 h-10 rounded-[10px] bg-[#E9C349]/10 flex items-center justify-center mb-6">
+                        <span class="material-symbols-outlined text-[#E9C349] text-[20px]">gpp_good</span>
+                    </div>
+                    
+                    <h4 class="text-white font-bold text-[17px] mb-3 group-hover:text-[#E9C349] transition-colors">Risk Yönetimi</h4>
+                    <p class="text-on-surface-variant text-[13px] leading-relaxed mb-8">
+                        Portföy çeşitlendirme, stop-loss stratejileri ve yatırım psikolojisi.
+                    </p>
+                </div>
+                
+                <div class="text-[#E9C349] font-mono text-[9px] uppercase font-bold tracking-[0.2em]">
+                    6 DERS <span class="mx-1">•</span> STRATEJİK
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CTA Button -->
+        <div class="text-center">
+            <button onclick="document.getElementById('egitimler').scrollIntoView({behavior: 'smooth'})" class="bg-[#4ADE80] hover:bg-[#3ec88f] text-[#064E3B] font-display font-medium text-sm px-10 py-3.5 rounded-md transition-colors shadow-[0_0_20px_rgba(74,222,128,0.15)] hover:shadow-[0_0_30px_rgba(74,222,128,0.3)] tracking-wide">
+                Tüm Müfredatı İncele
+            </button>
+        </div>
+
+    </div>
+</section>
+
+<!-- Technology & Trust -->
+<section class="py-24 bg-[#0F172A] relative">
+    <div class="max-w-7xl mx-auto px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-display font-extrabold text-white mb-4">Işık Hızında Borsa Verisi</h2>
+            <div class="h-1 w-24 bg-emerald mx-auto rounded-full"></div>
+            <p class="text-on-surface-variant mt-6 max-w-2xl mx-auto">Sistemimiz kurumsal standartlarda inşa edilmiştir. Maksimum performans ve benzersiz güvenlik ile eğitiminize odaklanın.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-surface-container p-6 rounded-2xl border border-white/5 text-center group hover:bg-navy transition-all">
+                <div class="w-16 h-16 mx-auto bg-emerald/10 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-emerald text-3xl">shield_lock</span>
+                </div>
+                <h4 class="font-bold text-lg text-white mb-2">Banka Düzeyinde Güvenlik</h4>
+                <p class="text-sm text-on-surface-variant">Uçtan uca şifreleme ve güçlü altyapı ile verileriniz koruma altında.</p>
+            </div>
+            
+            <div class="bg-surface-container p-6 rounded-2xl border border-white/5 text-center group hover:bg-navy transition-all">
+                <div class="w-16 h-16 mx-auto bg-emerald/10 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-emerald text-3xl">verified_user</span>
+                </div>
+                <h4 class="font-bold text-lg text-white mb-2">Şeffaf Denetim</h4>
+                <p class="text-sm text-on-surface-variant">Tüm sistem süreçleri küresel standartlara uygun olarak denetlenir.</p>
+            </div>
+
+            <div class="bg-surface-container p-6 rounded-2xl border border-white/5 text-center group hover:bg-navy transition-all">
+                <div class="w-16 h-16 mx-auto bg-emerald/10 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-emerald text-3xl">security</span>
+                </div>
+                <h4 class="font-bold text-lg text-white mb-2">Kişisel Veri Gizliliği</h4>
+                <p class="text-sm text-on-surface-variant">KVKK süreçlerine tam uyum ile anonim ve güvenli simülasyon deneyimi.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="hakkimizda" class="py-24 bg-navy-dark border-t border-white/5 relative">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.05),transparent_70%)] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-8 relative z-10 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+        <div>
+            <span class="text-emerald text-xs font-bold uppercase tracking-widest px-3 py-1 bg-emerald/10 border border-emerald/20 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.1)] mb-4 inline-block">HAKKIMIZDA</span>
+            <h2 class="text-3xl md:text-5xl font-display font-extrabold text-white mb-6 leading-tight">Geleceğin Finansal Liderlerini <br/><span class="text-emerald">Simüle Ediyoruz</span></h2>
+            <p class="text-on-surface-variant text-base leading-relaxed mb-6">
+                YTD Akademi, sıradan bir teorik eğitim platformu değildir. Gerçek dünya piyasa koşullarını mühendislik ve veri bilimi ile harmanlayan, pratik odaklı bir simülasyon ve analiz laboratuvarıdır.
+            </p>
+            <p class="text-on-surface-variant text-base leading-relaxed">
+                Amacımız; piyasa psikolojisini, algoritmik temelleri ve rasyonel yatırım prensiplerini risksiz bir ortamda %100 gerçekçi verilerle tecrübe etmenizi sağlamaktır. Çünkü bizce piyasa, teorilerle değil deneyimlerle yenilir.
+            </p>
+        </div>
+        <div class="relative flex justify-center items-center">
+            <div class="absolute w-[120%] h-[120%] bg-gradient-to-tr from-emerald/10 to-blue-500/10 blur-3xl rounded-full opacity-50"></div>
+            <img src="/images/Logo_4_backgroundYok.png" alt="YTD Akademi Mission" class="w-64 h-auto relative z-10 drop-shadow-[0_0_30px_rgba(16,185,129,0.3)] opacity-90" />
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="w-full py-16 bg-navy-dark border-t border-white/10 relative">
+    <div class="max-w-7xl mx-auto px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-16">
+            <div class="lg:col-span-4 space-y-6">
+                <div class="flex items-center">
+                    <img alt="YTD AKADEMİ Logo" class="w-auto object-contain h-16 opacity-90" src="/images/Logo_4_backgroundYok.png" />
+                    <span class="font-display font-extrabold text-xl tracking-tight text-white -ml-4">YTD AKADEMİ</span>
+                </div>
+                <p class="text-on-surface-variant text-sm leading-relaxed max-w-sm">
+                    Finansal okuryazarlığı profesyonel bir seviyeye taşıyan, Türkiye'nin en kapsamlı simülasyon tabanlı öğrenme platformu.
+                </p>
+            </div>
+            
+            <div class="lg:col-span-5 grid grid-cols-2 md:grid-cols-3 gap-8">
+                <div class="space-y-4">
+                    <h4 class="font-bold text-xs text-white uppercase tracking-widest">AKADEMİ</h4>
+                    <ul class="space-y-2">
+                        <li><a class="text-on-surface-variant text-sm hover:text-emerald transition-colors" href="#analiz">Analiz</a></li>
+                        <li><a class="text-on-surface-variant text-sm hover:text-emerald transition-colors" href="#egitimler">Eğitimler</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="font-bold text-xs text-white uppercase tracking-widest">KURUMSAL</h4>
+                    <ul class="space-y-2">
+                        <li><a class="text-on-surface-variant text-sm hover:text-emerald transition-colors" href="#">Hakkımızda</a></li>
+                        <li><a class="text-on-surface-variant text-sm hover:text-emerald transition-colors" href="#">İletişim</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="font-bold text-xs text-white uppercase tracking-widest">YASAL</h4>
+                    <ul class="space-y-2">
+                        <li><a class="text-on-surface-variant text-sm hover:text-emerald transition-colors" href="#">Veri Politikası</a></li>
+                        <li><a class="text-on-surface-variant text-sm hover:text-emerald transition-colors" href="#">Kullanım Koşulları</a></li>
+                        <li><a class="text-on-surface-variant text-sm hover:text-emerald transition-colors" href="#">KVKK</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-3">
+                <div class="bg-navy p-6 rounded-2xl border border-white/5 space-y-3 relative overflow-hidden group hover:border-emerald/30 transition-all">
+                    <div class="absolute inset-0 bg-emerald/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="flex items-center gap-2 text-emerald relative z-10">
+                        <span class="material-symbols-outlined text-xl font-bold">gavel</span>
+                        <span class="font-bold text-sm">Ahlaki ve Hukuki Etki</span>
+                    </div>
+                    <p class="text-[11px] leading-relaxed text-on-surface-variant relative z-10">
+                        Tüm veriler simülasyon amaçlıdır. <br/><br/>
+                        <span class="text-white font-bold underline decoration-emerald decoration-2 underline-offset-2">Yatırım Tavsiyesi Değildir</span>. <br/><br/>
+                        Finansal piyasalar risk içerir, sadece eğitim amaçlı kullanınız.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="pt-8 border-t border-white/10 flex flex-col items-center justify-center gap-4">
+            <div class="font-bold text-[10px] text-on-surface-variant/60 tracking-[0.2em] uppercase text-center">
+                © 2026 YTD AKADEMİ. Tüm Hakları Saklıdır.
+            </div>
+            <div class="flex justify-center gap-4">
+                <a href="#" class="w-8 h-8 rounded-full bg-navy flex items-center justify-center text-on-surface-variant hover:text-emerald hover:bg-surface-container transition-all">
+                    <span class="material-symbols-outlined text-sm">share</span>
+                </a>
+                <a href="#" class="w-8 h-8 rounded-full bg-navy flex items-center justify-center text-on-surface-variant hover:text-emerald hover:bg-surface-container transition-all">
+                    <span class="material-symbols-outlined text-sm">notifications</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Login Modal Overlay -->
+<div id="loginModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-md p-4 py-12 hidden transition-opacity duration-300 opacity-0">
+<div class="absolute inset-0 z-0" id="closeModalBg"></div>
+<!-- Login Modal Container -->
+<div class="relative z-10 max-w-5xl w-full flex flex-col md:flex-row h-[720px] rounded-[2rem] overflow-hidden shadow-2xl shadow-black/80 border border-white/10 scale-95 transition-transform duration-300" id="loginModalBox">
+    <!-- Close Button -->
+    <button id="closeLoginBtn" class="absolute top-4 right-4 z-50 w-10 h-10 rounded-full bg-navy/50 flex items-center justify-center text-on-surface-variant hover:text-emerald hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined">close</span>
+    </button>
+<!-- Left Side: Visual Sandbox (40%) -->
+<div class="w-full md:w-[40%] bg-navy relative flex flex-col items-center justify-center p-12 overflow-hidden border-r border-white/5">
+<!-- Data Flow Background Elements -->
+<div class="absolute inset-0 opacity-20">
+<div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald/40 via-transparent to-transparent"></div>
+</div>
+<!-- Stylized Wallet & Data Visualization -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-32 h-32 rounded-full bg-surface-container-highest/30 flex items-center justify-center mb-8 border border-emerald/20 relative shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+<span class="material-symbols-outlined text-emerald text-6xl" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+<!-- Orbiting Ring Buffer Visualization -->
+<div class="absolute inset-0 border-2 border-dashed border-emerald/50 rounded-full animate-[spin_10s_linear_infinite]"></div>
+<div class="absolute -top-2 -right-2 w-4 h-4 bg-emerald rounded-full shadow-[0_0_15px_#10b981]"></div>
+</div>
+<div class="text-center">
+<p class="font-display text-emerald tracking-[0.2em] text-xs uppercase mb-2 font-bold">Ödüllü Eğitim Modeli</p>
+<h2 class="font-display text-3xl font-extrabold text-white tracking-tight mb-2">Kademeli Bakiye</h2>
+<div class="inline-flex items-center gap-2 bg-emerald/10 px-6 py-2 rounded-full border border-emerald/20 shadow-inner">
+<span class="font-display text-emerald font-bold text-lg">0 ➔ Maksimum 100.000 TL</span>
+</div>
+</div>
+<!-- Flow Diagram Graphic -->
+<div class="mt-12 w-full max-w-[200px]">
+<div class="space-y-4">
+<div class="h-1 bg-gradient-to-r from-transparent via-emerald/40 to-transparent w-full"></div>
+<div class="h-1 bg-gradient-to-r from-transparent via-white/20 to-transparent w-1/2 mx-auto"></div>
+<div class="h-1 bg-gradient-to-r from-transparent via-emerald/40 to-transparent w-3/4 mx-auto"></div>
+</div>
+</div>
+</div>
+<!-- Decorative image -->
+<img class="absolute bottom-0 left-0 w-full h-1/3 object-cover opacity-10 mix-blend-overlay pointer-events-none" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBc9TNRKz1almiW2uDwrEYTI9h-6ov5tCwH2CqKZRMCvnO4f4BWfTE6dckuHRj60QeunM_L_ROWFu7BINqnjflcJNDK2aoT8RHTKzzyBJ7WoExXbD6CY-ttJsHENitlCRUOOrEIeOIt3v7rIspSoWKG3T_4uDdAVGj9OXFEii4c8IH6T8EpboJP0tkm-PbnQs0_d1dHYqZQ6ZcN5CXzvwnpmNSx1DF8h4q3KUk1csvDbLE_XODYcvdJlctyghZQGE06HK2HEzfLkgrO" />
+</div>
+<!-- Right Side: Login Form (60%) -->
+<div class="w-full md:w-[60%] bg-surface-container/60 backdrop-blur-2xl flex flex-col p-12 relative shadow-[0_0_20px_rgba(0,0,0,0.3)] overflow-y-auto custom-scrollbar">
+<!-- Logo & Header -->
+<div class="flex justify-between items-center mb-12">
+<div class="flex items-center">
+<img alt="YTD AKADEMİ Logo" class="w-auto object-contain h-20 drop-shadow-lg" src="/images/Logo_4_backgroundYok.png" />
+<span class="font-display font-extrabold text-2xl tracking-tight text-emerald whitespace-nowrap -ml-4">YTD AKADEMİ</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-navy flex items-center justify-center border border-white/10 shadow-lg">
+<span class="material-symbols-outlined text-emerald" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+</div>
+<!-- Form -->
+<form class="flex-grow space-y-6" id="loginForm">
+<div>
+<label class="font-display text-xs text-on-surface-variant font-bold uppercase tracking-widest mb-2 block">Email Adresi</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-emerald transition-colors">alternate_email</span>
+<input class="w-full bg-navy/50 border border-white/10 focus:border-emerald focus:ring-1 focus:ring-emerald rounded-lg pl-12 pr-4 py-4 text-white transition-all font-body shadow-inner" placeholder="" type="email" id="loginEmail" required>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-2">
+<label class="font-display text-xs text-on-surface-variant font-bold uppercase tracking-widest block">Güvenlik Anahtarı</label>
+<a class="text-xs text-emerald hover:text-emerald-light transition-colors" href="/Home/ForgotPassword">Şifremi Unuttum?</a>
+</div>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-emerald transition-colors">key</span>
+<input class="w-full bg-navy/50 border border-white/10 focus:border-emerald focus:ring-1 focus:ring-emerald rounded-lg pl-12 pr-4 py-4 text-white transition-all font-body shadow-inner" placeholder="" type="password" id="loginPassword" required>
+</div>
+</div>
+<!-- Beni Hatırla -->
+<div class="flex items-center gap-3 py-1">
+<input class="w-4 h-4 rounded border-white/10 bg-navy/50 text-emerald focus:ring-emerald focus:ring-offset-navy cursor-pointer" id="loginRememberMe" type="checkbox">
+<label class="text-xs text-on-surface-variant font-bold cursor-pointer select-none" for="loginRememberMe">Beni Hatırla</label>
+</div>
+<div id="loginErrorMessage" class="text-red-400 text-[11px] font-bold hidden bg-red-400/5 p-3 rounded-lg border border-red-400/20"></div>
+<button id="loginSubmitBtn" class="w-full bg-emerald text-navy font-display font-bold py-3.5 rounded-xl shadow-[0_10px_30px_rgba(16,185,129,0.2)] hover:bg-emerald-hover hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 uppercase tracking-wider mt-3" type="submit">
+    <span id="loginBtnText">Giriş Yap</span>
+    <span id="loginBtnLoading" class="hidden animate-spin material-symbols-outlined">settings</span>
+    <span class="material-symbols-outlined" id="loginBtnArrow">arrow_forward</span>
+</button>
+</form>
+<!-- Social Logins -->
+<div class="mt-10">
+<div class="relative flex items-center justify-center mb-6">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-white/10"></div>
+</div>
+<span class="relative px-4 bg-transparent text-on-surface-variant text-[10px] font-bold uppercase tracking-[0.2em] backdrop-blur-none">Hızlı Bağlantı</span>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<a href="/api/account/google-login" class="flex items-center justify-center gap-3 py-3 px-4 rounded-lg bg-navy/40 hover:bg-navy/80 transition-all border border-white/10 shadow-md">
+<svg class="w-5 h-5 bg-white rounded-full p-0.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+<span class="text-sm font-medium text-white uppercase tracking-widest">Google İle Giriş Yap</span>
+</a>
+</div>
+</div>
+<!-- Footer Links -->
+<div class="mt-auto pt-8 flex items-center justify-between">
+<p class="text-on-surface-variant text-sm font-bold">Hesabınız yok mu?</p>
+<a id="switchToRegister" class="text-emerald text-sm font-bold hover:underline cursor-pointer">Hesap oluştur</a>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Register Modal Overlay -->
+<div id="registerModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-md p-4 py-12 hidden transition-opacity duration-300 opacity-0">
+<div class="absolute inset-0 z-0" id="closeRegisterModalBg"></div>
+<!-- Register Modal Container -->
+<div class="relative z-10 max-w-5xl w-full flex flex-col md:flex-row h-[720px] rounded-[2rem] overflow-hidden shadow-2xl shadow-black/80 border border-white/10 scale-95 transition-transform duration-300" id="registerModalBox">
+    <!-- Close Button -->
+    <button id="closeRegisterBtn" class="absolute top-4 right-4 z-50 w-10 h-10 rounded-full bg-navy/50 flex items-center justify-center text-on-surface-variant hover:text-emerald hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined">close</span>
+    </button>
+<!-- Left Side: Visual Sandbox (40%) -->
+<div class="w-full md:w-[40%] bg-navy relative flex flex-col items-center justify-center p-12 overflow-hidden border-r border-white/5">
+<div class="absolute inset-0 opacity-20">
+<div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald/40 via-transparent to-transparent"></div>
+</div>
+<!-- Stylized Wallet & Data Visualization -->
+<div class="relative z-10 flex flex-col items-center flex-grow justify-center">
+<div class="w-32 h-32 rounded-full bg-surface-container-highest/30 flex items-center justify-center mb-8 border border-emerald/20 relative shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+<span class="material-symbols-outlined text-emerald text-6xl" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+<!-- Orbiting Ring Buffer Visualization -->
+<div class="absolute inset-0 border-2 border-dashed border-emerald/50 rounded-full animate-[spin_10s_linear_infinite]"></div>
+<div class="absolute -top-2 -right-2 w-4 h-4 bg-emerald rounded-full shadow-[0_0_15px_#10b981]"></div>
+</div>
+<div class="text-center w-full">
+<p class="font-display text-emerald tracking-[0.2em] text-xs uppercase mb-2 font-bold">Ödüllü Eğitim Modeli</p>
+<h2 class="font-display text-3xl font-extrabold text-white tracking-tight mb-2">Kademeli Bakiye</h2>
+<div class="inline-flex items-center gap-2 bg-emerald/10 px-6 py-2 rounded-full border border-emerald/20 shadow-inner">
+<span class="font-display text-emerald font-bold text-lg">0 ➔ Maksimum 100.000 TL</span>
+</div>
+</div>
+<!-- Flow Diagram Graphic -->
+<div class="mt-12 w-full max-w-[200px]">
+<div class="space-y-4">
+<div class="h-1 bg-gradient-to-r from-transparent via-emerald/40 to-transparent w-full"></div>
+<div class="h-1 bg-gradient-to-r from-transparent via-white/20 to-transparent w-1/2 mx-auto"></div>
+<div class="h-1 bg-gradient-to-r from-transparent via-emerald/40 to-transparent w-3/4 mx-auto"></div>
+</div>
+</div>
+</div>
+<!-- Decorative image -->
+<img class="absolute bottom-0 left-0 w-full h-1/3 object-cover opacity-10 mix-blend-overlay pointer-events-none" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBc9TNRKz1almiW2uDwrEYTI9h-6ov5tCwH2CqKZRMCvnO4f4BWfTE6dckuHRj60QeunM_L_ROWFu7BINqnjflcJNDK2aoT8RHTKzzyBJ7WoExXbD6CY-ttJsHENitlCRUOOrEIeOIt3v7rIspSoWKG3T_4uDdAVGj9OXFEii4c8IH6T8EpboJP0tkm-PbnQs0_d1dHYqZQ6ZcN5CXzvwnpmNSx1DF8h4q3KUk1csvDbLE_XODYcvdJlctyghZQGE06HK2HEzfLkgrO" />
+</div>
+<!-- Right Side: Sign Up Form (60%) -->
+<div class="w-full md:w-[60%] bg-surface-container/60 backdrop-blur-2xl flex flex-col p-10 md:p-12 relative shadow-[0_0_20px_rgba(0,0,0,0.3)] overflow-y-auto custom-scrollbar">
+<!-- Logo & Header -->
+<div class="flex justify-between items-start mb-8">
+<div class="flex items-center">
+    <img alt="YTD AKADEMİ Logo" class="w-auto object-contain h-20 drop-shadow-lg" src="/images/Logo_4_backgroundYok.png" />
+    <span class="font-display font-extrabold text-2xl tracking-tight text-emerald whitespace-nowrap -ml-4">YTD AKADEMİ</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-navy flex items-center justify-center border border-white/10 shadow-lg">
+<span class="material-symbols-outlined text-emerald" style="font-variation-settings: 'FILL' 1;">person_add</span>
+</div>
+</div>
+<div class="mb-4 -mt-4">
+    <h1 class="text-3xl font-display font-extrabold tracking-tight text-white mb-1">Hesap Oluştur</h1>
+    <p class="text-on-surface-variant font-body text-sm">Profesyonel işlem arenasına katılın.</p>
+</div>
+<!-- Form -->
+<form class="space-y-3" id="registerForm">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="space-y-1">
+<label class="font-display text-xs font-bold text-on-surface-variant ml-1 uppercase tracking-widest">Ad Soyad</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-emerald transition-colors">person</span>
+<input class="w-full bg-navy/50 border border-white/10 focus:border-emerald focus:ring-1 focus:ring-emerald rounded-lg pl-12 pr-4 py-3 text-white transition-all font-body shadow-inner" placeholder="" type="text" id="regFullName" required>
+</div>
+</div>
+<div class="space-y-1">
+<label class="font-display text-xs font-bold text-on-surface-variant ml-1 uppercase tracking-widest">E-posta Adresi</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-emerald transition-colors">alternate_email</span>
+<input class="w-full bg-navy/50 border border-white/10 focus:border-emerald focus:ring-1 focus:ring-emerald rounded-lg pl-12 pr-4 py-3 text-white transition-all font-body shadow-inner" placeholder="" type="email" id="regEmail" required>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="space-y-1">
+<label class="font-display text-xs font-bold text-on-surface-variant ml-1 uppercase tracking-widest">Şifre</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-emerald transition-colors">key</span>
+<input class="w-full bg-navy/50 border border-white/10 focus:border-emerald focus:ring-1 focus:ring-emerald rounded-lg pl-12 pr-4 py-3 text-white transition-all font-body shadow-inner" placeholder="" type="password" id="regPassword" required>
+</div>
+<p class="text-[9px] text-on-surface-variant/70 mt-1 ml-1 uppercase tracking-wider font-bold">En az 8 karakter, büyük-küçük harf ve sembol içermelidir.</p>
+</div>
+<div class="space-y-1">
+<label class="font-display text-xs font-bold text-on-surface-variant ml-1 uppercase tracking-widest">Şifre Tekrar</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-emerald transition-colors">key</span>
+<input class="w-full bg-navy/50 border border-white/10 focus:border-emerald focus:ring-1 focus:ring-emerald rounded-lg pl-12 pr-4 py-3 text-white transition-all font-body shadow-inner" placeholder="" type="password" id="regPasswordConfirm" required>
+</div>
+</div>
+</div>
+<!-- Antigravity Policy Checkbox -->
+<div class="relative bg-navy/30 border border-white/10 rounded-xl p-4 mt-3 animate-antigrav antigrav-box cursor-pointer select-none group" id="policyContainer">
+    <!-- Shockwave element -->
+    <div id="policyShockwave" class="absolute left-6 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md border-emerald hidden pointer-events-none z-0"></div>
+    
+    <div class="flex items-center gap-3 relative z-10">
+        <div class="relative flex-shrink-0 flex items-center justify-center">
+            <input type="checkbox" id="policy" class="peer w-5 h-5 bg-navy/80 border border-white/20 rounded-md checked:bg-emerald focus:ring-0 cursor-pointer appearance-none checked:border-emerald transition-all duration-300 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)]" required>
+            <span class="material-symbols-outlined absolute text-navy text-sm font-bold opacity-0 peer-checked:opacity-100 transition-opacity duration-300 pointer-events-none transform scale-50 peer-checked:scale-100 z-10">check</span>
+        </div>
+        <label for="policy" class="text-[11px] leading-relaxed text-on-surface-variant font-body cursor-pointer flex-1">
+            <span class="text-emerald font-bold hover:text-emerald-light transition-colors hover:underline decoration-emerald/50 underline-offset-2 relative z-20" onclick="event.preventDefault(); event.stopPropagation(); openLegalModal('kvkk');">KVKK Veri Gizliliği Politikası</span>'nı ve <span class="text-emerald font-bold hover:text-emerald-light transition-colors hover:underline decoration-emerald/50 underline-offset-2 relative z-20" onclick="event.preventDefault(); event.stopPropagation(); openLegalModal('yasal');">[Yasal Uyarı]</span>'nı (Yatırım risk içerir, bu bir simülasyondur) okudum ve kabul ediyorum.
+        </label>
+    </div>
+</div>
+<div id="regErrorMessage" class="text-red-400 text-[11px] font-bold hidden bg-red-400/5 p-3 rounded-lg border border-red-400/20"></div>
+<button id="regSubmitBtn" class="w-full bg-emerald text-navy font-display font-bold py-3.5 rounded-xl shadow-[0_10px_30px_rgba(16,185,129,0.2)] hover:bg-emerald-hover hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 uppercase tracking-wider mt-3" type="submit">
+    <span id="regBtnText">Hesap Oluştur</span>
+    <span id="regBtnLoading" class="hidden animate-spin material-symbols-outlined">settings</span>
+    <span class="material-symbols-outlined" id="regBtnArrow">arrow_forward</span>
+</button>
+</form>
+<!-- Divider -->
+<div class="relative my-4">
+<div class="absolute inset-0 flex items-center"><div class="w-full border-t border-white/10"></div></div>
+<div class="relative flex justify-center text-[10px] uppercase font-bold tracking-widest"><span class="bg-surface-container/60 px-4 text-on-surface-variant font-display rounded-lg">veya şununla devam et</span></div>
+</div>
+<!-- Social Logins -->
+<div class="grid grid-cols-1 gap-4">
+<a href="/api/account/google-login" class="flex items-center justify-center gap-3 bg-navy/40 hover:bg-navy/80 transition-all border border-white/10 shadow-md p-3.5 rounded-xl group text-white">
+<svg class="w-5 h-5 bg-white rounded-full p-0.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+<span class="font-display text-xs font-bold tracking-wider group-hover:text-emerald transition-colors uppercase">Google ile Hızlı Başla</span>
+</a>
+</div>
+<div class="mt-auto pt-4 text-center w-full flex justify-between items-center">
+<p class="text-on-surface-variant text-sm font-bold">Zaten hesabınız var mı?</p>
+<a id="switchToLogin" class="text-emerald text-sm font-bold cursor-pointer hover:underline">Giriş Yap</a>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Email Verification Modal -->
+<div id="verifyModal" class="fixed inset-0 z-[150] flex items-center justify-center bg-navy/80 backdrop-blur-xl px-4 hidden transition-opacity duration-300 opacity-0">
+    <div class="relative w-full max-w-xl bg-navy-dark/95 border border-emerald/30 shadow-[0_0_50px_rgba(16,185,129,0.15)] rounded-3xl overflow-hidden scale-95 transition-transform duration-300 p-8 md:p-12">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-emerald to-transparent opacity-40"></div>
+        
+        <div class="flex flex-col items-center text-center">
+            <div class="relative mb-8 group">
+                <div class="absolute -inset-4 bg-emerald/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                <img src="/images/Logo_4_backgroundYok.png" class="h-28 w-auto object-contain relative z-10 drop-shadow-[0_0_15px_rgba(16,185,129,0.4)]" />
+            </div>
+            
+            <h2 class="font-display text-3xl md:text-4xl font-extrabold text-white mb-4">E-postanı Doğrula</h2>
+            <p class="text-on-surface-variant mb-8 max-w-sm">Kayıt işlemini tamamlamak için <span id="verifyEmailText" class="text-emerald font-bold">...</span> adresine gönderdiğimiz <span class="text-emerald font-bold">6 haneli</span> kodu gir.</p>
+            
+            <!-- Code Inputs -->
+            <div class="flex gap-3 mb-10" id="otpContainer">
+                <input type="text" maxlength="1" class="w-12 h-16 md:w-14 md:h-20 text-center text-2xl font-bold bg-navy-light border border-white/10 rounded-xl focus:border-emerald focus:ring-1 focus:ring-emerald text-white transition-all shadow-lg" onkeyup="moveFocus(this, 1)">
+                <input type="text" maxlength="1" class="w-12 h-16 md:w-14 md:h-20 text-center text-2xl font-bold bg-navy-light border border-white/10 rounded-xl focus:border-emerald focus:ring-1 focus:ring-emerald text-white transition-all shadow-lg" onkeyup="moveFocus(this, 2)">
+                <input type="text" maxlength="1" class="w-12 h-16 md:w-14 md:h-20 text-center text-2xl font-bold bg-navy-light border border-white/10 rounded-xl focus:border-emerald focus:ring-1 focus:ring-emerald text-white transition-all shadow-lg" onkeyup="moveFocus(this, 3)">
+                <input type="text" maxlength="1" class="w-12 h-16 md:w-14 md:h-20 text-center text-2xl font-bold bg-navy-light border border-white/10 rounded-xl focus:border-emerald focus:ring-1 focus:ring-emerald text-white transition-all shadow-lg" onkeyup="moveFocus(this, 4)">
+                <input type="text" maxlength="1" class="w-12 h-16 md:w-14 md:h-20 text-center text-2xl font-bold bg-navy-light border border-white/10 rounded-xl focus:border-emerald focus:ring-1 focus:ring-emerald text-white transition-all shadow-lg" onkeyup="moveFocus(this, 5)">
+                <input type="text" maxlength="1" class="w-12 h-16 md:w-14 md:h-20 text-center text-2xl font-bold bg-navy-light border border-white/10 rounded-xl focus:border-emerald focus:ring-1 focus:ring-emerald text-white transition-all shadow-lg" onkeyup="moveFocus(this, 6)">
+            </div>
+            
+            <button id="verifySubmitBtn" class="w-full bg-emerald text-navy font-display font-bold py-4 rounded-xl shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 uppercase tracking-wider">
+                <span id="verifyBtnText">Doğrula ve Başla</span>
+                <span id="verifyBtnLoading" class="hidden animate-spin material-symbols-outlined">settings</span>
+            </button>
+            
+            
+            <div class="mt-8">
+                <p class="text-on-surface-variant text-sm">
+                    Kodu almadın mı? 
+                    <button class="text-emerald font-bold hover:underline" onclick="resendOtp()">Tekrar Gönder</button>
+                </p>
+                <div class="flex items-center justify-center gap-2 mt-2 text-xs text-on-surface-variant/60">
+                    <span class="material-symbols-outlined text-sm">schedule</span>
+                    <span>Yeni kod için: <span id="otpTimer" class="text-emerald font-bold">03:00</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Legal/KVKK Reading Modal -->
+<div id="legalModal" class="fixed inset-0 z-[200] flex items-center justify-center bg-navy/80 backdrop-blur-md px-4 hidden transition-opacity duration-300 opacity-0">
+    <div class="absolute inset-0 z-0" onclick="closeLegalModal()"></div>
+    <!-- Modal Content -->
+    <div id="legalModalBox" class="relative z-10 w-full max-w-4xl bg-navy-dark/90 border border-emerald/30 shadow-[0_0_40px_rgba(16,185,129,0.1)] rounded-2xl overflow-hidden scale-95 transition-transform duration-300 flex flex-col">
+        <!-- Header -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-emerald/20 bg-navy/50">
+            <h3 id="legalModalTitle" class="text-xl font-display font-bold text-white tracking-tight flex items-center gap-2">
+                <span class="material-symbols-outlined text-emerald">gavel</span>
+                YTD Akademi Yasal Doküman
+            </h3>
+            <button onclick="closeLegalModal()" class="text-on-surface-variant hover:text-emerald transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        
+        <!-- Content Area -->
+        <div id="legalModalContent" class="p-8 overflow-y-auto w-full max-h-[60vh] custom-scrollbar text-on-surface-variant text-sm font-body leading-relaxed space-y-4 relative">
+            <!-- Skeleton Loader -->
+            <div id="legalSkeleton" class="hidden flex-col items-center justify-center h-full w-full py-20 space-y-6">
+                <div class="relative w-24 h-24 flex items-center justify-center">
+                    <div class="absolute inset-0 rounded-full border-t-2 border-emerald animate-spin"></div>
+                    <div class="absolute inset-2 rounded-full border-r-2 border-emerald/60 animate-[spin_1.5s_linear_infinite_reverse]"></div>
+                    <div class="absolute inset-4 rounded-full border-b-2 border-emerald/30 animate-spin"></div>
+                    <span class="material-symbols-outlined text-emerald text-3xl animate-pulse">lock</span>
+                </div>
+                <div class="text-center font-display space-y-1">
+                    <div class="text-emerald font-bold uppercase tracking-widest text-xs animate-pulse">Sunucuya Bağlanılıyor...</div>
+                    <div class="text-[10px] text-emerald/50 font-mono">ENCRYPTED_STREAM_ESTABLISHED</div>
+                </div>
+            </div>
+            
+            <!-- Error State -->
+            <div id="legalError" class="hidden flex-col items-center justify-center py-20 space-y-4 text-center">
+                <div class="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center border border-red-500/30">
+                    <span class="material-symbols-outlined text-red-500 text-3xl">wifi_off</span>
+                </div>
+                <div>
+                    <h4 class="text-red-500 font-display font-bold text-lg mb-1 shadow-[0_0_10px_rgba(239,68,68,0.2)] drop-shadow-md">BAĞLANTI HATASI</h4>
+                    <p class="text-red-400/80 text-xs tracking-wide">Sistem bağlantısı kurulamadı, lütfen tekrar deneyin.</p>
+                </div>
+                <button onclick="retryLegalModal()" class="mt-4 px-6 py-2 bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-bold rounded-lg hover:bg-red-500/20 transition-all uppercase tracking-wider">Tekrar Dene</button>
+            </div>
+            
+            <!-- Actual TEXT data injected here -->
+            <div id="legalTextBody" class="hidden pb-8"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentDocType = "";
+    
+    window.openLegalModal = async function(documentType) {
+        currentDocType = documentType;
+        const modal = document.getElementById('legalModal');
+        const modalBox = document.getElementById('legalModalBox');
+        const skeleton = document.getElementById('legalSkeleton');
+        const errorView = document.getElementById('legalError');
+        const textBody = document.getElementById('legalTextBody');
+        const title = document.getElementById('legalModalTitle');
+        
+        let titleHtml = `<span class="material-symbols-outlined text-emerald">gavel</span> YTD Akademi Yasal Doküman`;
+        if (documentType === 'kvkk') titleHtml = `<span class="material-symbols-outlined text-emerald">policy</span> KVKK Veri Gizliliği Politikası`;
+        if (documentType === 'yasal') titleHtml = `<span class="material-symbols-outlined text-emerald">warning</span> Yasal Uyarı`;
+        title.innerHTML = titleHtml;
+
+        textBody.innerHTML = '';
+        textBody.classList.add('hidden');
+        errorView.classList.add('hidden');
+        errorView.classList.remove('flex');
+        skeleton.classList.remove('hidden');
+        skeleton.classList.add('flex');
+        
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            modalBox.classList.remove('scale-95');
+            modalBox.classList.add('scale-100');
+        }, 10);
+        
+        try {
+            await new Promise(r => setTimeout(r, 800)); // AI requested loader animation visibility
+            const response = await fetch('/api/legal/' + documentType);
+            if (!response.ok) throw new Error('API Unavailable');
+            
+            const data = await response.text();
+            
+            skeleton.classList.remove('flex');
+            skeleton.classList.add('hidden');
+            textBody.innerHTML = data;
+            textBody.classList.remove('hidden');
+            textBody.classList.add('block');
+        } catch (error) {
+            console.error(error);
+            skeleton.classList.remove('flex');
+            skeleton.classList.add('hidden');
+            errorView.classList.remove('hidden');
+            errorView.classList.add('flex');
+        }
+    };
+    
+    window.closeLegalModal = function() {
+        const modal = document.getElementById('legalModal');
+        const modalBox = document.getElementById('legalModalBox');
+        
+        modal.classList.add('opacity-0');
+        modalBox.classList.remove('scale-100');
+        modalBox.classList.add('scale-95');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    };
+    
+    window.retryLegalModal = function() {
+        if(currentDocType) openLegalModal(currentDocType);
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Elements for Login Modal
+        const loginModal = document.getElementById('loginModal');
+        const loginModalBox = document.getElementById('loginModalBox');
+        const openLoginBtnMain = document.getElementById('openLoginBtn');
+        const closeLoginBtn = document.getElementById('closeLoginBtn');
+        const closeModalBg = document.getElementById('closeModalBg');
+
+        // Elements for Register Modal
+        const registerModal = document.getElementById('registerModal');
+        const registerModalBox = document.getElementById('registerModalBox');
+        const closeRegisterBtn = document.getElementById('closeRegisterBtn');
+        const closeRegisterModalBg = document.getElementById('closeRegisterModalBg');
+
+        // Switchers
+        const switchToRegister = document.getElementById('switchToRegister');
+        const switchToLogin = document.getElementById('switchToLogin');
+
+        const toggleLoginModal = (show) => {
+            if (show) {
+                loginModal.classList.remove('hidden');
+                setTimeout(() => {
+                    loginModal.classList.remove('opacity-0');
+                    loginModalBox.classList.remove('scale-95');
+                    loginModalBox.classList.add('scale-100');
+                }, 10);
+                document.body.style.overflow = 'hidden';
+            } else {
+                loginModal.classList.add('opacity-0');
+                loginModalBox.classList.remove('scale-100');
+                loginModalBox.classList.add('scale-95');
+                setTimeout(() => {
+                    loginModal.classList.add('hidden');
+                }, 300);
+                if (registerModal.classList.contains('hidden')) {
+                    document.body.style.overflow = '';
+                }
+            }
+        };
+
+        const toggleRegisterModal = (show) => {
+            if (show) {
+                registerModal.classList.remove('hidden');
+                setTimeout(() => {
+                    registerModal.classList.remove('opacity-0');
+                    registerModalBox.classList.remove('scale-95');
+                    registerModalBox.classList.add('scale-100');
+                }, 10);
+                document.body.style.overflow = 'hidden';
+            } else {
+                registerModal.classList.add('opacity-0');
+                registerModalBox.classList.remove('scale-100');
+                registerModalBox.classList.add('scale-95');
+                setTimeout(() => {
+                    registerModal.classList.add('hidden');
+                }, 300);
+                if (loginModal.classList.contains('hidden')) {
+                    document.body.style.overflow = '';
+                }
+            }
+        };
+
+        // Event Listeners - Login
+        if (openLoginBtnMain) openLoginBtnMain.addEventListener('click', (e) => { e.preventDefault(); toggleLoginModal(true); });
+        
+        // Add listener for Hero Start Button
+        const heroStartBtn = document.getElementById('heroStartBtn');
+        if (heroStartBtn) heroStartBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            toggleRegisterModal(true);
+        });
+
+        if (closeLoginBtn) closeLoginBtn.addEventListener('click', () => toggleLoginModal(false));
+        if (closeModalBg) closeModalBg.addEventListener('click', () => toggleLoginModal(false));
+
+        // Event Listeners - Register
+        if (closeRegisterBtn) closeRegisterBtn.addEventListener('click', () => toggleRegisterModal(false));
+        if (closeRegisterModalBg) closeRegisterModalBg.addEventListener('click', () => toggleRegisterModal(false));
+
+        // Switching Logic
+        if (switchToRegister) {
+            switchToRegister.addEventListener('click', (e) => {
+                e.preventDefault();
+                toggleLoginModal(false);
+                setTimeout(() => { toggleRegisterModal(true); }, 300); // Wait for fade out
+            });
+        }
+        if (switchToLogin) {
+            switchToLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                toggleRegisterModal(false);
+                setTimeout(() => { toggleLoginModal(true); }, 300); // Wait for fade out
+            });
+        }
+
+        // Antigravity Checkbox Effects
+        const policyInput = document.getElementById('policy');
+        const policyContainer = document.getElementById('policyContainer');
+        const shockwave = document.getElementById('policyShockwave');
+        
+        if(policyContainer && policyInput) {
+            // Also trigger checkbox on clicking the whole container unless clicking directly on input
+            policyContainer.addEventListener('click', function(e) {
+                if(e.target !== policyInput) {
+                    policyInput.checked = !policyInput.checked;
+                    // manually dispatch change event
+                    policyInput.dispatchEvent(new Event('change'));
+                }
+            });
+
+            policyInput.addEventListener('change', function() {
+                if(this.checked) {
+                    // Shockwave effect
+                    if(shockwave) {
+                        shockwave.classList.remove('hidden');
+                        shockwave.classList.remove('animate-shockwave');
+                        void shockwave.offsetWidth; // Reflow
+                        shockwave.classList.add('animate-shockwave');
+                    }
+                    
+                    // Box visual state
+                    policyContainer.classList.add('shadow-[0_0_15px_rgba(16,185,129,0.2)]', 'border-emerald/40');
+                    
+                    // Zero-G Particles
+                    for(let i = 0; i < 6; i++) {
+                        const particle = document.createElement('div');
+                        particle.className = 'zero-g-particle';
+                        
+                        const size = Math.random() * 4 + 2;
+                        particle.style.width = `${size}px`;
+                        particle.style.height = `${size}px`;
+                        
+                        const originX = 24 + Math.random() * 16; 
+                        const originY = 24 + (Math.random() * 16 - 8);
+                        
+                        particle.style.left = `${originX}px`;
+                        particle.style.top = `${originY}px`;
+                        
+                        const animationDuration = Math.random() * 0.8 + 0.6;
+                        particle.style.animation = `float-up-fade ${animationDuration}s cubic-bezier(0.1, 0.8, 0.3, 1) forwards`;
+                        
+                        const drift = (Math.random() - 0.5) * 40;
+                        particle.animate([
+                            { transform: `translate(0, 0) scale(1)`, opacity: 1 },
+                            { transform: `translate(${drift}px, -${Math.random() * 30 + 30}px) scale(0)`, opacity: 0 }
+                        ], {
+                            duration: animationDuration * 1000,
+                            easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+                            fill: 'forwards'
+                        });
+                        
+                        policyContainer.appendChild(particle);
+                        setTimeout(() => particle.remove(), animationDuration * 1000);
+                    }
+                } else {
+                    policyContainer.classList.remove('shadow-[0_0_15px_rgba(16,185,129,0.2)]', 'border-emerald/40');
+                }
+            });
+        }
+        // --- Engineering & API Integration ---
+        
+        // Show/Hide Loading Helper
+        const setBtnState = (btnId, loadingId, textId, arrowId, loading) => {
+            const btn = document.getElementById(btnId);
+            const load = document.getElementById(loadingId);
+            const text = document.getElementById(textId);
+            const arrow = document.getElementById(arrowId);
+            
+            if (loading) {
+                btn.classList.add('opacity-80', 'cursor-wait');
+                btn.disabled = true;
+                if(load) load.classList.remove('hidden');
+                if(text) text.classList.add('opacity-50');
+                if(arrow) arrow.classList.add('hidden');
+            } else {
+                btn.classList.remove('opacity-80', 'cursor-wait');
+                btn.disabled = false;
+                if(load) load.classList.add('hidden');
+                if(text) text.classList.remove('opacity-50');
+                if(arrow) arrow.classList.remove('hidden');
+            }
+        };
+
+        // Register Submission
+        const registerForm = document.getElementById('registerForm');
+        if (registerForm) {
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const errorMsg = document.getElementById('regErrorMessage');
+                errorMsg.classList.add('hidden');
+                
+                const fullName = document.getElementById('regFullName').value;
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+                const passConfirm = document.getElementById('regPasswordConfirm').value;
+                const policy = document.getElementById('policy').checked;
+
+                if (!policy) {
+                    errorMsg.innerText = "Lütfen KVKK ve Yasal Uyarı'yı onaylayın.";
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@@#\$%\^&\*])(?=.{8,})/;
+                if (!passRegex.test(password)) {
+                    errorMsg.innerText = "Şifre kriterleri karşılanmıyor: En az 8 karakter, büyük harf, küçük harf ve bir sembol içermelidir.";
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+
+                if (password !== passConfirm) {
+                    errorMsg.innerText = "Şifreler birbiriyle uyuşmuyor.";
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+
+                setBtnState('regSubmitBtn', 'regBtnLoading', 'regBtnText', 'regBtnArrow', true);
+
+                try {
+                    const response = await fetch('/api/account/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ fullName, email, password, passwordConfirm: passConfirm })
+                    });
+
+                    const data = await response.json();
+
+                        if (response.ok) {
+                        // Success - Show Verification Modal
+                        toggleRegisterModal(false);
+                        currentEmailForVerify = email; // Store for verification
+                        document.getElementById('verifyEmailText').innerText = email;
+                        
+                        setTimeout(() => {
+                            toggleVerifyModal(true);
+                            startOtpTimer();
+                        }, 400);
+                    } else {
+                        throw new Error(data.message || 'Kayıt başarısız.');
+                    }
+                } catch (err) {
+                    errorMsg.innerText = err.message;
+                    errorMsg.classList.remove('hidden');
+                } finally {
+                    setBtnState('regSubmitBtn', 'regBtnLoading', 'regBtnText', 'regBtnArrow', false);
+                }
+            });
+        }
+
+        // --- Verification Modal Logic ---
+        let currentEmailForVerify = "";
+        let otpTimerInterval;
+
+        const toggleVerifyModal = (open) => {
+            const modal = document.getElementById('verifyModal');
+            if (open) {
+                modal.classList.remove('hidden');
+                setTimeout(() => modal.classList.add('opacity-100'), 10);
+            } else {
+                modal.classList.remove('opacity-100');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        };
+
+        window.moveFocus = (element, index) => {
+            if (element.value.length === 1 && index < 6) {
+                document.getElementById('otpContainer').children[index].focus();
+            }
+        };
+
+        window.startOtpTimer = () => {
+            let duration = 180; // 3 mins
+            const timerDisplay = document.getElementById('otpTimer');
+            clearInterval(otpTimerInterval);
+            otpTimerInterval = setInterval(() => {
+                let mins = Math.floor(duration / 60);
+                let secs = duration % 60;
+                timerDisplay.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                if (--duration < 0) clearInterval(otpTimerInterval);
+            }, 1000);
+        };
+
+        const verifySubmitBtn = document.getElementById('verifySubmitBtn');
+        if (verifySubmitBtn) {
+            verifySubmitBtn.addEventListener('click', async () => {
+                const inputs = document.getElementById('otpContainer').querySelectorAll('input');
+                let code = "";
+                inputs.forEach(i => code += i.value);
+
+                if (code.length < 6) return;
+
+                const btn = document.getElementById('verifySubmitBtn');
+                const text = document.getElementById('verifyBtnText');
+                const loader = document.getElementById('verifyBtnLoading');
+
+                btn.disabled = true;
+                text.classList.add('opacity-0');
+                loader.classList.remove('hidden');
+
+                try {
+                    const response = await fetch('/api/account/verify-email', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: currentEmailForVerify, code: code })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        toggleVerifyModal(false);
+                        toggleLoginModal(true);
+                        
+                        // Show success message in login modal
+                        const loginErrorMsg = document.getElementById('loginErrorMessage');
+                        loginErrorMsg.innerText = "Doğrulama başarılı! Şimdi hesabınıza giriş yapabilirsiniz.";
+                        loginErrorMsg.classList.remove('hidden', 'text-red-400', 'bg-red-400/5', 'border-red-400/20');
+                        loginErrorMsg.classList.add('text-emerald', 'bg-emerald/10', 'border-emerald/30');
+                    } else {
+                        alert(data.message); // Will refine later if needed
+                    }
+                } catch (err) {
+                    alert("Bir hata oluştu.");
+                } finally {
+                    btn.disabled = false;
+                    text.classList.remove('opacity-0');
+                    loader.classList.add('hidden');
+                }
+            });
+        }
+
+        window.resendOtp = async () => {
+            try {
+                const response = await fetch('/api/account/resend-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: currentEmailForVerify })
+                });
+                if (response.ok) {
+                    startOtpTimer();
+                    alert("Yeni kod gönderildi.");
+                }
+            } catch (err) { alert("Hata"); }
+        };
+
+        // Login Submission
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const errorMsg = document.getElementById('loginErrorMessage');
+                errorMsg.classList.add('hidden');
+
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                const rememberMe = document.getElementById('loginRememberMe')?.checked || false;
+
+                setBtnState('loginSubmitBtn', 'loginBtnLoading', 'loginBtnText', 'loginBtnArrow', true);
+
+                try {
+                    const response = await fetch('/api/account/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password, rememberMe })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        // Store JWT Tokens for Terminal Access
+                        if (data.accessToken) localStorage.setItem('accessToken', data.accessToken);
+                        if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
+
+                        errorMsg.innerText = "Giriş başarılı! Terminale yönlendiriliyorsunuz...";
+                        errorMsg.classList.remove('hidden', 'text-red-400');
+                        errorMsg.classList.add('text-emerald', 'bg-emerald/5', 'border-emerald/20');
+                        
+                        // Redirect to the dashboard provided by the server
+                        setTimeout(() => {
+                            if (data.redirectUrl) {
+                                window.location.href = data.redirectUrl;
+                            } else {
+                                window.location.reload();
+                            }
+                        }, 1000);
+                    } else {
+                        throw new Error(data.message || 'Giriş başarısız.');
+                    }
+                } catch (err) {
+                    errorMsg.innerText = err.message;
+                    errorMsg.classList.remove('hidden');
+                } finally {
+                    setBtnState('loginSubmitBtn', 'loginBtnLoading', 'loginBtnText', 'loginBtnArrow', false);
+                }
+            });
+        }
+    });
+</script>
+
+<!-- Sample Video Modal -->
+<div id="videoModal" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-md hidden transition-opacity duration-300 opacity-0">
+    <div class="absolute inset-0 z-0 cursor-pointer" onclick="document.getElementById('videoModal').classList.add('hidden'); document.getElementById('videoModal').classList.add('opacity-0'); document.getElementById('sampleVideoPlayer').contentWindow.postMessage('{\&quot;event\&quot;:\&quot;command\&quot;,\&quot;func\&quot;:\&quot;pauseVideo\&quot;,\&quot;args\&quot;:\"\"}', '*');"></div>
+    <div class="relative z-10 w-full max-w-5xl aspect-video bg-navy-dark rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(16,185,129,0.3)] border border-white/10 scale-95 transition-transform duration-300" style="transform: scale(1);">
+        <button onclick="document.getElementById('videoModal').classList.add('hidden'); document.getElementById('videoModal').classList.add('opacity-0'); document.getElementById('sampleVideoPlayer').contentWindow.postMessage('{\&quot;event\&quot;:\&quot;command\&quot;,\&quot;func\&quot;:\&quot;pauseVideo\&quot;,\&quot;args\&quot;:\"\"}', '*');" class="absolute top-4 right-4 z-50 w-10 h-10 rounded-full bg-black/50 flex items-center justify-center text-white hover:text-emerald hover:bg-black/80 transition-colors">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+        <iframe id="sampleVideoPlayer" class="w-full h-full" src="https://www.youtube.com/embed/Y7k5UIO3k5U?enablejsapi=1" title="Örnek Ders Videosu" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+</div>
+
+</body>
+</html>

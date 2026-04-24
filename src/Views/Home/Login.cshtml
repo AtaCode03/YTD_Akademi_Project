@@ -1,0 +1,273 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html><html class="dark" lang="tr"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#353534",
+              "tertiary": "#e9c349",
+              "secondary-fixed-dim": "#10B981",
+              "secondary": "#10B981",
+              "outline-variant": "#45464e",
+              "error": "#ffb4ab",
+              "inverse-surface": "#e5e2e1",
+              "on-tertiary-fixed-variant": "#574500",
+              "surface-tint": "#b8c6f0",
+              "surface-container": "#201f1f",
+              "surface": "#131313",
+              "secondary-fixed": "#6ffbbe",
+              "error-container": "#93000a",
+              "surface-container-high": "#2a2a2a",
+              "on-error": "#690005",
+              "on-primary-container": "#8593bb",
+              "on-primary-fixed-variant": "#384669",
+              "primary": "#b8c6f0",
+              "secondary-container": "#10B981",
+              "on-secondary-container": "#00311f",
+              "tertiary-fixed": "#ffe088",
+              "on-primary": "#212f52",
+              "on-tertiary-container": "#4f3d00",
+              "background": "#131313",
+              "surface-container-lowest": "#0e0e0e",
+              "inverse-primary": "#505e83",
+              "tertiary-container": "#cca730",
+              "on-secondary": "#ffffff",
+              "primary-fixed": "#dae2ff",
+              "surface-bright": "#393939",
+              "surface-dim": "#131313",
+              "tertiary-fixed-dim": "#e9c349",
+              "on-surface-variant": "#c5c6cf",
+              "on-primary-fixed": "#0b1a3b",
+              "surface-variant": "#353534",
+              "outline": "#8f9099",
+              "on-tertiary-fixed": "#241a00",
+              "on-secondary-fixed": "#002113",
+              "surface-container-low": "#1c1b1b",
+              "primary-container": "#1d2b4d",
+              "on-background": "#e5e2e1",
+              "on-error-container": "#ffdad6",
+              "primary-fixed-dim": "#b8c6f0",
+              "on-secondary-fixed-variant": "#005236",
+              "inverse-on-surface": "#313030",
+              "on-tertiary": "#3c2f00",
+              "on-surface": "#e5e2e1",
+              "emerald-custom": "#10B981",
+              "deep-navy": "#1D2B4D"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Space Grotesk"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .glass-card {
+        background: rgba(29, 43, 77, 0.7);
+        backdrop-filter: blur(24px);
+      }
+      .glow-emerald {
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+      }
+      .mesh-bg {
+        background-color: #131313;
+        background-image: 
+          radial-gradient(at 0% 0%, rgba(29, 43, 77, 0.5) 0px, transparent 50%),
+          radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+      }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body overflow-hidden">
+<!-- Background: Live Terminal Blur -->
+<div class="fixed inset-0 z-0 mesh-bg flex items-center justify-center p-8 overflow-hidden">
+<div class="relative w-full h-full opacity-30 grayscale blur-sm scale-105">
+<!-- Simulated Terminal/Market Content -->
+<div class="grid grid-cols-12 gap-6 p-4">
+<div class="col-span-8 h-96 bg-surface-container-high rounded-xl"></div>
+<div class="col-span-4 h-96 bg-surface-container-high rounded-xl"></div>
+<div class="col-span-3 h-64 bg-surface-container-high rounded-xl"></div>
+<div class="col-span-6 h-64 bg-surface-container-high rounded-xl"></div>
+<div class="col-span-3 h-64 bg-surface-container-high rounded-xl"></div>
+</div>
+</div>
+</div>
+<!-- Modal Overlay -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md px-4">
+<!-- Login Modal Container -->
+<div class="max-w-5xl w-full flex flex-col md:flex-row min-h-[640px] rounded-[2rem] overflow-hidden shadow-2xl shadow-black/80 border border-outline-variant/10">
+<!-- Left Side: Visual Sandbox (40%) -->
+<div class="w-full md:w-[40%] bg-deep-navy relative flex flex-col items-center justify-center p-12 overflow-hidden border-r border-outline-variant/5">
+<!-- Data Flow Background Elements -->
+<div class="absolute inset-0 opacity-20">
+<div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald-custom/20 via-transparent to-transparent"></div>
+</div>
+<!-- Stylized Wallet & Data Visualization -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-32 h-32 rounded-full bg-surface-container-highest/30 flex items-center justify-center mb-8 border border-emerald-custom/20 relative">
+<span class="material-symbols-outlined text-emerald-custom text-6xl" style="font-variation-settings: &quot;FILL&quot; 1;">account_balance_wallet</span>
+<!-- Orbiting Ring Buffer Visualization -->
+<div class="absolute inset-0 border-2 border-dashed border-emerald-custom/30 rounded-full animate-[spin_10s_linear_infinite]"></div>
+<div class="absolute -top-2 -right-2 w-4 h-4 bg-emerald-custom rounded-full glow-emerald"></div>
+</div>
+<div class="text-center">
+<p class="font-label text-emerald-custom tracking-[0.2em] text-xs uppercase mb-2" style="">Simülasyon Hesabı</p>
+<h2 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight mb-1" style="">Kullanıcı Bakiyesi</h2>
+<div class="inline-flex items-center gap-2 bg-emerald-custom/10 px-6 py-2 rounded-full border border-emerald-custom/20">
+<span class="font-label text-emerald-custom font-bold text-2xl" style="">100.000 TL</span>
+</div>
+</div>
+<!-- Flow Diagram Graphic -->
+<div class="mt-12 w-full max-w-[200px]">
+<div class="space-y-4">
+<div class="h-1 bg-gradient-to-r from-transparent via-emerald-custom/40 to-transparent w-full"></div>
+<div class="h-1 bg-gradient-to-r from-transparent via-primary/40 to-transparent w-1/2 mx-auto"></div>
+<div class="h-1 bg-gradient-to-r from-transparent via-emerald-custom/40 to-transparent w-3/4 mx-auto"></div>
+</div>
+</div>
+</div>
+<!-- Decorative image -->
+<img class="absolute bottom-0 left-0 w-full h-1/3 object-cover opacity-10 mix-blend-overlay pointer-events-none" data-alt="abstract digital visualization of blockchain network nodes and connections with neon blue and green light trails" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBc9TNRKz1almiW2uDwrEYTI9h-6ov5tCwH2CqKZRMCvnO4f4BWfTE6dckuHRj60QeunM_L_ROWFu7BINqnjflcJNDK2aoT8RHTKzzyBJ7WoExXbD6CY-ttJsHENitlCRUOOrEIeOIt3v7rIspSoWKG3T_4uDdAVGj9OXFEii4c8IH6T8EpboJP0tkm-PbnQs0_d1dHYqZQ6ZcN5CXzvwnpmNSx1DF8h4q3KUk1csvDbLE_XODYcvdJlctyghZQGE06HK2HEzfLkgrO" style="">
+</div>
+<!-- Right Side: Login Form (60%) -->
+<div class="w-full md:w-[60%] glass-card flex flex-col p-12 relative">
+<!-- Logo & Header -->
+<div class="flex justify-between items-center mb-12">
+<div class="flex items-center gap-3">
+<img alt="YTD AKADEMİ Logo" class="h-16 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0ugyofzOz47K6jDEy1Ld4xlqZS_5BFw72j8K79PwrdSA7iO0w9kanK-xym0ukFP64JFGjWk_M1cWvPPwrk_DLw729_dyOADePOP-PB8geuSzn4O5xHagOxch0MjJiOShCrMF4Lp6oExuX5gRXyylTVAyTMdLCpYDYbUqebEoAr-EhXn9Q9XX-WIBGlBIGzJ_aaxSyfXnwj3iN07li5etC2OP9XGsuTK9v9wqW7Mojoiu9j4etkjPT_O8VeX3fYpIjA24lHwufoVt5-M" style="">
+<div class="flex flex-col">
+<span class="font-headline font-extrabold text-2xl tracking-tight text-emerald-custom leading-none" style="">YTD AKADEMİ</span>
+<p class="text-on-surface-variant text-xs mt-1 uppercase tracking-widest font-label" style="">Akademi Terminal Erişimi</p>
+</div>
+</div>
+<div class="w-12 h-12 rounded-xl bg-deep-navy flex items-center justify-center border border-outline-variant/20">
+<span class="material-symbols-outlined text-emerald-custom" style="font-variation-settings: &quot;FILL&quot; 1;">lock</span>
+</div>
+</div>
+<!-- Form -->
+<form class="flex-grow space-y-6" id="loginForm">
+<div>
+<label class="font-label text-xs text-on-surface-variant uppercase tracking-widest mb-2 block" style="">Email Adresi</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-emerald-custom transition-colors" style="">alternate_email</span>
+<input class="w-full bg-surface-container-highest/50 border-0 border-b-2 border-transparent focus:border-emerald-custom focus:ring-0 rounded-lg pl-12 pr-4 py-4 text-on-surface placeholder:text-on-surface-variant/30 transition-all font-body" placeholder="isim@sirket.com" type="email" id="loginEmail" required>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-2">
+<label class="font-label text-xs text-on-surface-variant uppercase tracking-widest block" style="">Güvenlik Anahtarı</label>
+<a class="text-xs text-emerald-custom hover:underline transition-all" href="/Home/ForgotPassword">Şifremi Unuttum?</a>
+</div>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-emerald-custom transition-colors" style="">key</span>
+<input class="w-full bg-surface-container-highest/50 border-0 border-b-2 border-transparent focus:border-emerald-custom focus:ring-0 rounded-lg pl-12 pr-4 py-4 text-on-surface placeholder:text-on-surface-variant/30 transition-all font-body" placeholder="••••••••" type="password" id="loginPassword" required>
+</div>
+</div>
+<div class="flex items-center gap-3 py-2">
+<input class="w-5 h-5 rounded border-outline-variant bg-surface-container-highest text-emerald-custom focus:ring-emerald-custom focus:ring-offset-deep-navy" id="remember" type="checkbox" placeholder="on" value="">
+<label class="text-sm text-on-surface-variant cursor-pointer" for="remember" style="">Beni Hatırla</label>
+</div>
+<div id="loginErrorMessage" class="text-red-400 text-[11px] font-bold hidden bg-red-400/5 p-3 rounded-lg border border-red-400/20"></div>
+<button class="w-full bg-emerald-custom text-white font-headline font-extrabold py-5 rounded-xl shadow-lg shadow-emerald-custom/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 uppercase tracking-wider" type="submit" id="loginSubmitBtn" style="">
+                        <span id="loginBtnText">Giriş Yap</span>
+                        <span id="loginBtnLoading" class="hidden animate-spin material-symbols-outlined">settings</span>
+                        <span class="material-symbols-outlined" id="loginBtnArrow" style="">arrow_forward</span>
+</button>
+</form>
+<!-- Social Logins -->
+<div class="mt-10">
+<div class="relative flex items-center justify-center mb-6">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-outline-variant/30"></div>
+</div>
+<span class="relative px-4 bg-transparent text-on-surface-variant text-[10px] font-label uppercase tracking-[0.2em] backdrop-blur-none" style="">Hızlı Bağlantı</span>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<a href="/api/account/google-login" class="flex items-center justify-center gap-3 py-3 px-4 rounded-lg bg-deep-navy/40 hover:bg-deep-navy/80 transition-all border border-outline-variant/10">
+<svg class="w-5 h-5 bg-white rounded-full p-0.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+<span class="text-sm font-medium uppercase tracking-widest">Google İle Giriş Yap</span>
+</a>
+</div>
+</div>
+<!-- Footer Links -->
+<div class="mt-auto pt-8 flex justify-center gap-6">
+<p class="text-on-surface-variant text-xs" style="">Hesabınız yok mu?</p>
+<a class="text-emerald-custom text-xs font-bold hover:underline" href="/" style="">Ana Sayfaya Dön</a>
+</div>
+</div>
+</div>
+</div>
+<script>
+    document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const rememberMe = document.getElementById('remember')?.checked || false;
+        const errorMsg = document.getElementById('loginErrorMessage');
+        const submitBtn = document.getElementById('loginSubmitBtn');
+        const btnText = document.getElementById('loginBtnText');
+        const btnLoading = document.getElementById('loginBtnLoading');
+        const btnArrow = document.getElementById('loginBtnArrow');
+
+        errorMsg.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-80', 'cursor-wait');
+        if(btnLoading) btnLoading.classList.remove('hidden');
+        if(btnText) btnText.classList.add('opacity-50');
+        if(btnArrow) btnArrow.classList.add('hidden');
+
+        try {
+            const response = await fetch('/api/account/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, rememberMe })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Store JWT Tokens
+                if (data.accessToken) localStorage.setItem('accessToken', data.accessToken);
+                if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
+
+                errorMsg.innerText = "Giriş başarılı! Terminale yönlendiriliyorsunuz...";
+                errorMsg.classList.remove('hidden', 'text-red-400', 'bg-red-400/5', 'border-red-400/20');
+                errorMsg.classList.add('text-emerald-custom', 'bg-emerald-custom/10', 'border-emerald-custom/30');
+
+                setTimeout(() => {
+                    if (data.redirectUrl) {
+                        window.location.href = data.redirectUrl;
+                    } else {
+                        window.location.href = '/Dashboard';
+                    }
+                }, 800);
+            } else {
+                throw new Error(data.message || 'Giriş başarısız.');
+            }
+        } catch (err) {
+            errorMsg.innerText = err.message;
+            errorMsg.classList.remove('hidden');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-80', 'cursor-wait');
+            if(btnLoading) btnLoading.classList.add('hidden');
+            if(btnText) btnText.classList.remove('opacity-50');
+            if(btnArrow) btnArrow.classList.remove('hidden');
+        }
+    });
+</script>
+</body></html>

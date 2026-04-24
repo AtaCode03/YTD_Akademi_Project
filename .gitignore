@@ -1,0 +1,24 @@
+# .NET Core
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Build and log files
+*.log
+*.zip
+*.rar
+build_output.txt
+build_errors.txt
+run_log.txt
+kap_out.txt
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
