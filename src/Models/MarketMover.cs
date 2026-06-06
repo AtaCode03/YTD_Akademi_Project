@@ -8,9 +8,11 @@ namespace YTDAkademi.Models
     {
         [Key]
         public int Id { get; set; }
-        
+
         [Required]
-        public DateTime Tarih { get; set; } // Önceki günün veya geçerli günün tarihi
+        public DateTime Tarih { get; set; } = DateTime.UtcNow.Date;
+
+        public DateTime SonGuncelleme { get; set; } = DateTime.UtcNow;
 
         [Required, MaxLength(50)]
         public string Sembol { get; set; } = string.Empty;
@@ -29,6 +31,6 @@ namespace YTDAkademi.Models
 
         public bool IsGainer { get; set; }
 
-        public int Sira { get; set; } // 1, 2, 3...
+        public int Sira { get; set; }
     }
 }

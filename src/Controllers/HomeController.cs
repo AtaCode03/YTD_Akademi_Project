@@ -1,16 +1,21 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using YTDAkademi.Models;
+using YTDAkademi.Services;
 
 namespace YTDAkademi.Controllers;
 
+[AllowAnonymous]
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
+    private readonly GoogleOAuthSettings _googleOAuthSettings;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(ILogger<HomeController> logger, GoogleOAuthSettings googleOAuthSettings)
     {
         _logger = logger;
+        _googleOAuthSettings = googleOAuthSettings;
     }
 
     public IActionResult Index()
@@ -19,6 +24,7 @@ public class HomeController : Controller
         {
             return RedirectToAction("Index", "Dashboard");
         }
+        ViewBag.GoogleLoginEnabled = IsGoogleLoginEnabled();
         return View();
     }
 
@@ -29,6 +35,7 @@ public class HomeController : Controller
 
     public IActionResult Login()
     {
+        ViewBag.GoogleLoginEnabled = IsGoogleLoginEnabled();
         return View();
     }
 
@@ -46,5 +53,10 @@ public class HomeController : Controller
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+
+    private bool IsGoogleLoginEnabled()
+    {
+        return _googleOAuthSettings.IsConfigured;
     }
 }

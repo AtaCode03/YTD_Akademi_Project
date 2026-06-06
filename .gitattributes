@@ -1,0 +1,19 @@
+* text=auto
+
+*.cs diff=csharp
+*.cshtml text
+*.css text
+*.js text
+*.json text
+*.md text
+*.sql text
+*.csv text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.xlsx binary

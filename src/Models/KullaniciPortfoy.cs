@@ -17,11 +17,25 @@ namespace YTDAkademi.Models
         [Required, MaxLength(20)]
         public string Sembol { get; set; } = string.Empty;
 
+        [NotMapped]
+        public Guid KullaniciId
+        {
+            get => UserId;
+            set => UserId = value;
+        }
+
+        [NotMapped]
+        public string HisseSembol
+        {
+            get => Sembol;
+            set => Sembol = value;
+        }
+
         [Required]
         public int Miktar { get; set; } = 0;
 
         [Required]
-        [Column(TypeName = "decimal(18, 2)")]
+        [Column(TypeName = "decimal(18, 6)")]
         public decimal OrtalamaMaliyet { get; set; } = 0.00m;
 
         [ForeignKey("UserId")]

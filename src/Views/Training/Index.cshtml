@@ -1,215 +1,396 @@
-@model IEnumerable<YTDAkademi.Models.EgitimDers>
+@using YTDAkademi.Models
+@using YTDAkademi.Extensions
+@inject YTDAkademi.Services.IHashidService HashidService
+@model IEnumerable<EgitimDers>
+@functions {
+    private static string NormalizeText(string? value)
+    {
+        return (value ?? string.Empty)
+            .ToLowerInvariant()
+            .Replace("ı", "i")
+            .Replace("İ", "i")
+            .Replace("ğ", "g")
+            .Replace("ü", "u")
+            .Replace("ş", "s")
+            .Replace("ö", "o")
+            .Replace("ç", "c");
+    }
+
+    private static string GetCategory(EgitimDers ders)
+    {
+        var text = NormalizeText($"{ders.Baslik} {ders.Aciklama}");
+
+        if (text.Contains("teknik") || text.Contains("analiz") || text.Contains("grafik") || text.Contains("trend") || text.Contains("destek") || text.Contains("direnc"))
+        {
+            return "Analiz";
+        }
+
+        if (text.Contains("risk") || text.Contains("getiri") || text.Contains("psikoloji") || text.Contains("strateji"))
+        {
+            return "Strateji";
+        }
+
+        if (text.Contains("halka") || text.Contains("kap") || text.Contains("hak"))
+        {
+            return "Yatırımcı Hakları";
+        }
+
+        return "Borsa";
+    }
+
+    private static string GetCategoryKey(string category)
+    {
+        return NormalizeText(category).Replace(" ", "-");
+    }
+
+    private static string GetLevel(EgitimDers ders, int index)
+    {
+        var text = NormalizeText($"{ders.Baslik} {ders.Aciklama}");
+
+        if (text.Contains("giris") || text.Contains("temel") || index < 4)
+        {
+            return "Temel Seviye";
+        }
+
+        if (text.Contains("risk") || text.Contains("psikoloji") || text.Contains("strateji"))
+        {
+            return "İleri Seviye";
+        }
+
+        return "Orta Seviye";
+    }
+
+    private static string GetLevelClass(string level)
+    {
+        if (level.Contains("İleri"))
+        {
+            return "red";
+        }
+
+        if (level.Contains("Orta"))
+        {
+            return "amber";
+        }
+
+        return "green";
+    }
+
+    private static string GetVideoUrl(string? videoUrl)
+    {
+        return string.IsNullOrWhiteSpace(videoUrl) || videoUrl == "#"
+            ? "https://www.youtube.com/embed/EngW7tCbLso"
+            : videoUrl;
+    }
+}
 @{
-    // Eski beyaz navbar'ı (Varsayılan Layout'u) tamamen devreden çıkarıyoruz
     Layout = null;
+    var dersler = Model?.ToList() ?? new List<EgitimDers>();
+    var categories = dersler.Select(GetCategory).Distinct().OrderBy(category => category).ToList();
 }
 <!DOCTYPE html>
-<html class="dark" lang="tr">
+<html lang="tr">
 <head>
-    <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Eğitimlerim | YTD Akademi</title>
-    
-    <!-- Dashboard ile Birebir Aynı Tailwind, Font ve İkon Konfigürasyonları -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600&family=Space_Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    
-    <script id="tailwind-config">
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            colors: {
-              "surface-bright": "#393939",
-              "secondary-fixed-dim": "#4edea3",
-              "surface-container-high": "#2a2a2a",
-              "on-surface-variant": "#c5c6cf",
-              "on-secondary-fixed": "#002113",
-              "secondary-container": "#00a572",
-              "outline-variant": "#45464e",
-              "surface-dim": "#131313",
-              "background": "#131313",
-              "secondary": "#4edea3",
-              "surface-container-lowest": "#0e0e0e",
-              "surface": "#131313",
-              "surface-container-low": "#1c1b1b",
-              "surface-container": "#201f1f",
-              "outline": "#8f9099",
-              "surface-variant": "#353534",
-              "on-surface": "#e5e2e1",
-              "error": "#ffb4ab"
-            },
-            fontFamily: {
-              "headline": ["Manrope"],
-              "body": ["Inter"],
-              "label": ["Space Grotesk"]
-            },
-            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
-          },
-        },
-      }
-    </script>
-    <style>
-      body { background-color: #131313; color: #e5e2e1; font-family: 'Inter', sans-serif; }
-      .glass { background: rgba(29, 43, 77, 0.4); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); }
-      .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-      a { text-decoration: none !important; }
-    </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eğitimler | YTD Akademi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;650;750;850&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/fintech.css" asp-append-version="true" />
+    <script src="~/js/fintech-ui.js" asp-append-version="true" defer></script>
 </head>
-<body class="bg-background text-on-surface font-body min-h-screen overflow-x-hidden">
+<body class="ft-app">
+    @await Html.PartialAsync("_AppSidebar", "Training")
 
-    <!-- Üst Bar (Minimalist Navbar) - Dashboard'a Dönüş -->
-    <header class="bg-[#131313]/80 backdrop-blur-xl fixed top-0 left-0 w-full z-50 border-b border-white/5 flex items-center h-16 px-8">
-        <a href="/Dashboard/Index" class="flex items-center gap-3 text-on-surface-variant hover:text-secondary transition-all group">
-            <span class="material-symbols-outlined group-hover:-translate-x-1 transition-transform">arrow_back</span>
-            <span class="font-label text-xs uppercase tracking-widest font-bold">Dashboard'a Dön</span>
-        </a>
-    </header>
-
-    <!-- Ana İçerik Alanı -->
-    <main class="pt-28 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        
-        <!-- Başlık ve Üst Bilgi Alanı -->
-        <div class="flex flex-col items-center text-center mb-16 relative">
-            <div class="absolute top-0 w-48 h-48 bg-secondary blur-[120px] opacity-10 rounded-full pointer-events-none"></div>
-            
-            <h1 class="font-headline text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white to-on-surface-variant mb-4 tracking-tight relative z-10">
-                Eğitim Platformu
-            </h1>
-            <p class="font-body text-on-surface-variant text-lg max-w-2xl relative z-10">
-                Borsa ve finans dünyasında uzmanlaşmak, yatırımlarınıza yön vermek için ihtiyacınız olan tüm eğitimler tek bir yerde.
-            </p>
-        </div>
-
-        <!-- Ders Kartları Grid Yapısı -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            @foreach (var ders in Model)
-            {
-                <a href="#" 
-                   onclick="openVideoModal('@(string.IsNullOrEmpty(ders.VideoUrl) || ders.VideoUrl == "#" ? "https://www.youtube.com/embed/EngW7tCbLso" : ders.VideoUrl)'); return false;"
-                   class="group block bg-surface-container-low border border-white/5 rounded-3xl overflow-hidden hover:border-secondary/30 transition-all duration-500 hover:shadow-[0_0_40px_-10px_rgba(78,222,163,0.15)] hover:-translate-y-2">
-                    
-                    <!-- Kapak Görseli Alanı -->
-                    <div class="relative h-56 w-full bg-surface-container overflow-hidden">
-                        @if (!string.IsNullOrEmpty(ders.KapakGorseliUrl))
-                        {
-                            <img src="@ders.KapakGorseliUrl" alt="@ders.Baslik" 
-                                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-70 group-hover:opacity-100" />
-                        }
-                        else
-                        {
-                            <div class="w-full h-full flex items-center justify-center">
-                                <span class="material-symbols-outlined text-6xl text-outline-variant">movie</span>
-                            </div>
-                        }
-                        
-                        <!-- Görsel Altı Karartma -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-transparent to-transparent"></div>
-                        
-                        <!-- Hover Durumunda Çıkan Oynat Butonu -->
-                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                            <div class="w-16 h-16 bg-secondary/20 backdrop-blur-md rounded-full flex items-center justify-center border border-secondary/50 text-secondary shadow-[0_0_20px_rgba(78,222,163,0.3)] transform scale-75 group-hover:scale-100 transition-transform duration-300">
-                                <span class="material-symbols-outlined text-3xl ml-1">play_arrow</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Kart İçerik (Başlık ve Açıklama) -->
-                    <div class="p-8">
-                        <div class="flex items-center justify-between mb-4">
-                            <!-- Kategori Etiketi -->
-                            <span class="px-3 py-1 bg-secondary/10 text-secondary font-label text-[10px] font-bold rounded-full uppercase tracking-wider border border-secondary/20 group-hover:border-secondary/40 transition-colors">
-                                Video Eğitim
-                            </span>
-                            <!-- Sağ Üst Yön Ok İkonu -->
-                            <span class="material-symbols-outlined text-outline-variant group-hover:text-secondary transition-colors text-xl">play_circle</span>
-                        </div>
-                        
-                        <h3 class="font-headline text-2xl font-extrabold text-on-surface mb-3 group-hover:text-white transition-colors tracking-wide">
-                            @ders.Baslik
-                        </h3>
-                        
-                        <p class="font-body text-on-surface-variant/70 text-sm leading-relaxed line-clamp-2">
-                            @ders.Aciklama
-                        </p>
-                    </div>
+    <div class="ft-shell">
+        <main class="ft-main">
+            <header class="ft-topbar">
+                <div>
+                    <p class="ft-eyebrow">Education Hub</p>
+                    <h1 class="ft-page-title">Eğitim Platformu</h1>
+                </div>
+                <a class="ft-btn ghost" asp-controller="Dashboard" asp-action="Index">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                    <span class="ft-hide-mobile">Dashboard</span>
                 </a>
+            </header>
+
+            <section class="ft-dashboard-hero" aria-label="Eğitim özeti">
+                <article class="ft-card ft-dashboard-card">
+                    <p class="ft-eyebrow">YTD Akademi</p>
+                    <h2 class="ft-money-md" style="max-width: 760px;">Piyasa okuryazarlığını modül modül geliştir.</h2>
+                    <p class="ft-muted" style="max-width: 680px; margin: 16px 0 0; line-height: 1.7;">
+                        Teknik analiz, risk disiplini, yatırımcı hakları ve temel borsa kavramlarını tek bir temiz öğrenme akışında takip et.
+                    </p>
+                </article>
+
+                <aside class="ft-grid" aria-label="Eğitim metrikleri">
+                    <div class="ft-card ft-stat">
+                        <span class="ft-stat-label">Toplam Ders</span>
+                        <p class="ft-stat-value">@dersler.Count</p>
+                    </div>
+                    <div class="ft-card ft-stat">
+                        <span class="ft-stat-label">Kategori</span>
+                        <p class="ft-stat-value">@categories.Count</p>
+                    </div>
+                    <div class="ft-card ft-stat">
+                        <span class="ft-stat-label">Gösterilen</span>
+                        <p id="resultCount" class="ft-stat-value ft-positive">@dersler.Count</p>
+                    </div>
+                </aside>
+            </section>
+
+            <section class="ft-panel ft-panel-pad" style="margin-top: 16px;" aria-label="Eğitim filtreleri">
+                <div class="ft-toolbar">
+                    <label class="ft-search" style="width: min(430px, 100%);">
+                        <span class="material-symbols-outlined">search</span>
+                        <input id="courseSearch" class="ft-input" placeholder="Eğitim veya konu ara..." type="search" autocomplete="off" />
+                    </label>
+
+                    <div class="ft-scroll-row" role="group" aria-label="Durum filtresi">
+                        <button type="button" class="ft-pill ft-filter-chip" data-status-filter="all" data-active="true" aria-pressed="true">Tüm Eğitimler</button>
+                        <button type="button" class="ft-pill ft-filter-chip" data-status-filter="not-started" data-active="false" aria-pressed="false">Başlanacaklar</button>
+                        <button type="button" class="ft-pill ft-filter-chip" data-status-filter="active" data-active="false" aria-pressed="false">Devam Edilenler</button>
+                        <button type="button" class="ft-pill ft-filter-chip" data-status-filter="completed" data-active="false" aria-pressed="false">Tamamlananlar</button>
+                    </div>
+                </div>
+
+                <div class="ft-scroll-row" style="margin-top: 14px;" role="group" aria-label="Kategori filtresi">
+                    <button type="button" class="ft-pill ft-filter-chip" data-category-filter="all" data-active="true" aria-pressed="true">Tümü</button>
+                    @foreach (var category in categories)
+                    {
+                        <button type="button" class="ft-pill ft-filter-chip" data-category-filter="@GetCategoryKey(category)" data-active="false" aria-pressed="false">@category</button>
+                    }
+                </div>
+            </section>
+
+            @if (!dersler.Any())
+            {
+                <section class="ft-empty" style="margin-top: 16px;">
+                    <div class="ft-empty-icon">
+                        <span class="material-symbols-outlined">school</span>
+                    </div>
+                    <h2>Henüz eğitim yok</h2>
+                    <p>Eğitim içerikleri eklendiğinde burada modern kart akışıyla listelenecek.</p>
+                </section>
             }
-        </div>
+            else
+            {
+                <section id="courseGrid" class="ft-course-grid" style="margin-top: 16px;" aria-label="Eğitim listesi">
+                    @for (var i = 0; i < dersler.Count; i++)
+                    {
+                        var ders = dersler[i];
+                        var category = GetCategory(ders);
+                        var categoryKey = GetCategoryKey(category);
+                        var level = GetLevel(ders, i);
+                        var levelClass = GetLevelClass(level);
+                        var searchText = $"{ders.Baslik} {ders.Aciklama} {category} {level}";
 
-    </main>
+                        <a href="@Url.RouteUrl("TrainingDetail", new { hashid = HashidService.Encode(ders.Id), slug = ders.Baslik.ToUrlSlug() })"
+                           class="ft-course-card"
+                           data-open-video
+                           data-video-url="@GetVideoUrl(ders.VideoUrl)"
+                           data-course-card
+                           data-title="@ders.Baslik"
+                           data-search="@searchText"
+                           data-category="@categoryKey"
+                           data-status="not-started">
+                            <div class="ft-course-cover">
+                                @if (!string.IsNullOrWhiteSpace(ders.KapakGorseliUrl))
+                                {
+                                    <img src="@ders.KapakGorseliUrl" alt="@ders.Baslik" data-course-cover-img />
+                                    <div class="ft-course-cover-empty" data-course-cover-fallback hidden>
+                                        <span class="material-symbols-outlined">play_lesson</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="ft-course-cover-empty">
+                                        <span class="material-symbols-outlined">play_lesson</span>
+                                    </div>
+                                }
+                                <div class="ft-course-shade"></div>
+                                <div class="ft-course-play">
+                                    <span class="material-symbols-outlined fill-icon">play_arrow</span>
+                                </div>
+                                <div style="position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 8px;">
+                                    <span class="ft-pill @levelClass">@level</span>
+                                    <span class="ft-pill">Modül @((i + 1).ToString("00"))</span>
+                                </div>
+                            </div>
 
-    <!-- Video Oynatıcı Modal (Z-Index 100 / Üst Katman Overlay) -->
-    <div id="videoModal" class="fixed inset-0 z-[100] hidden bg-background/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 transition-opacity duration-300 opacity-0" onclick="closeVideoModal()">
-        
-        <!-- Video Container -->
-        <div class="relative w-full max-w-5xl aspect-video bg-black rounded-3xl overflow-hidden shadow-[0_0_60px_rgba(78,222,163,0.2)] border border-white/10 scale-95 transition-transform duration-300" id="videoContainer" onclick="event.stopPropagation()">
-            
-            <!-- Kapatma Butonu -->
-            <button onclick="closeVideoModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-black/60 hover:bg-error text-white rounded-full flex items-center justify-center backdrop-blur-md transition-all border border-white/20 group">
-                <span class="material-symbols-outlined group-hover:scale-110 transition-transform">close</span>
-            </button>
-            
-            <!-- YouTube Iframe -->
-            <iframe id="youtubePlayer" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
+                            <div class="ft-course-body">
+                                <div class="ft-section-header" style="margin-bottom: 12px;">
+                                    <span class="ft-pill green">@category</span>
+                                    <span class="material-symbols-outlined ft-muted">play_circle</span>
+                                </div>
+
+                                <h3 class="ft-section-title ft-line-clamp-2">@ders.Baslik</h3>
+                                <p class="ft-muted ft-line-clamp-3" style="line-height: 1.65; margin: 12px 0 0;">
+                                    @(string.IsNullOrWhiteSpace(ders.Aciklama) ? "Bu eğitim içeriği için açıklama yakında eklenecek." : ders.Aciklama)
+                                </p>
+
+                                <div style="margin-top: auto; padding-top: 18px;">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                                        <span class="ft-stat-label" style="margin: 0;">Durum</span>
+                                        <strong class="ft-positive" style="font-size: 0.86rem;">Başlamaya hazır</strong>
+                                    </div>
+                                    <div class="ft-allocation-bar" style="height: 6px; margin-top: 10px;">
+                                        <span class="equity" style="width: 0;"></span>
+                                    </div>
+                                    <span class="ft-btn primary" style="width: 100%; margin-top: 14px;">
+                                        Eğitime Başla
+                                        <span class="material-symbols-outlined">arrow_forward</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </section>
+
+                <section id="filterEmptyState" class="ft-empty" style="margin-top: 16px;" hidden>
+                    <div class="ft-empty-icon">
+                        <span class="material-symbols-outlined">search_off</span>
+                    </div>
+                    <h2>Eğitim bulunamadı</h2>
+                    <p>Arama kelimesini veya filtreleri değiştirerek tekrar deneyin.</p>
+                </section>
+            }
+        </main>
     </div>
 
-    <!-- Modal Kontrol Scripti -->
-    <script>
-        function openVideoModal(videoUrl) {
-            if (!videoUrl || videoUrl === '#') return;
-            
-            const modal = document.getElementById('videoModal');
-            const player = document.getElementById('youtubePlayer');
-            const container = document.getElementById('videoContainer');
-            
-            // Otomatik oynatmayı (autoplay) açmak için URL'ye parametre ekliyoruz
-            const embedUrl = videoUrl.includes('?') ? videoUrl + '&autoplay=1' : videoUrl + '?autoplay=1';
-            player.src = embedUrl;
-            
-            // Modalı görünür yap
-            modal.classList.remove('hidden');
-            
-            // Kısa bir gecikme ile opacity ve scale animasyonlarını tetikle
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                container.classList.remove('scale-95');
-                container.classList.add('scale-100');
-            }, 10);
-            
-            // Arka planın (sayfanın) kaydırılmasını engelle
-            document.body.style.overflow = 'hidden';
-        }
+    <section id="videoModal" class="ft-modal" data-open="false" aria-label="Eğitim videosu">
+        <div class="ft-modal-panel" id="videoContainer">
+            <button type="button" class="ft-btn ghost ft-modal-close" data-close-video aria-label="Videoyu kapat">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <iframe id="youtubePlayer" title="Eğitim videosu" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </section>
 
-        function closeVideoModal() {
-            const modal = document.getElementById('videoModal');
-            const player = document.getElementById('youtubePlayer');
-            const container = document.getElementById('videoContainer');
-            
-            // Çıkış animasyonunu tetikle
-            modal.classList.add('opacity-0');
-            container.classList.remove('scale-100');
-            container.classList.add('scale-95');
-            
-            // Animasyon bitince elementi gizle ve videoyu durdur
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                player.src = ''; // Videoyu durdur
-                document.body.style.overflow = 'auto'; // Kaydırmayı geri aç
-            }, 300); // Tailwind duration-300 ile senkronize
-        }
-        
-        // ESC tuşuna basıldığında modalı kapat
-        document.addEventListener('keydown', function(event) {
-            if (event.key === "Escape") {
-                const modal = document.getElementById('videoModal');
-                if (!modal.classList.contains('hidden')) {
-                    closeVideoModal();
-                }
+    <script>
+        (() => {
+            const filterState = {
+                query: "",
+                category: "all",
+                status: "all"
+            };
+
+            const courseCards = Array.from(document.querySelectorAll("[data-course-card]"));
+            const searchInput = document.getElementById("courseSearch");
+            const resultCount = document.getElementById("resultCount");
+            const filterEmptyState = document.getElementById("filterEmptyState");
+            const modal = document.getElementById("videoModal");
+            const player = document.getElementById("youtubePlayer");
+
+            function normalizeForSearch(value) {
+                return (value || "")
+                    .toLocaleLowerCase("tr-TR")
+                    .replaceAll("ı", "i")
+                    .replaceAll("ğ", "g")
+                    .replaceAll("ü", "u")
+                    .replaceAll("ş", "s")
+                    .replaceAll("ö", "o")
+                    .replaceAll("ç", "c");
             }
-        });
+
+            function setActiveButton(selector, key, value) {
+                document.querySelectorAll(selector).forEach((button) => {
+                    const isActive = button.dataset[key] === value;
+                    button.dataset.active = isActive ? "true" : "false";
+                    button.setAttribute("aria-pressed", isActive ? "true" : "false");
+                });
+            }
+
+            function filterCourses() {
+                const query = normalizeForSearch(filterState.query);
+                let visibleCount = 0;
+
+                courseCards.forEach((card) => {
+                    const searchText = normalizeForSearch(card.dataset.search);
+                    const matchesQuery = !query || searchText.includes(query);
+                    const matchesCategory = filterState.category === "all" || card.dataset.category === filterState.category;
+                    const matchesStatus = filterState.status === "all" || card.dataset.status === filterState.status;
+                    const isVisible = matchesQuery && matchesCategory && matchesStatus;
+
+                    card.hidden = !isVisible;
+                    if (isVisible) visibleCount += 1;
+                });
+
+                if (resultCount) resultCount.textContent = visibleCount.toString();
+                if (filterEmptyState) filterEmptyState.hidden = visibleCount !== 0;
+            }
+
+            function toEmbedUrl(videoUrl) {
+                if (!videoUrl || videoUrl === "#") return "";
+                if (videoUrl.includes("watch?v=")) return videoUrl.replace("watch?v=", "embed/");
+                if (videoUrl.includes("youtu.be/")) {
+                    const videoId = videoUrl.split("youtu.be/")[1].split(/[?&]/)[0];
+                    return `https://www.youtube.com/embed/${videoId}`;
+                }
+                return videoUrl;
+            }
+
+            function openVideoModal(videoUrl) {
+                const embedBaseUrl = toEmbedUrl(videoUrl);
+                if (!embedBaseUrl || !modal || !player) return;
+
+                player.src = embedBaseUrl.includes("?") ? `${embedBaseUrl}&autoplay=1` : `${embedBaseUrl}?autoplay=1`;
+                modal.dataset.open = "true";
+                document.body.style.overflow = "hidden";
+            }
+
+            function closeVideoModal() {
+                if (!modal || !player) return;
+                modal.dataset.open = "false";
+                player.src = "";
+                document.body.style.overflow = "";
+            }
+
+            document.querySelectorAll("[data-category-filter]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    filterState.category = button.dataset.categoryFilter;
+                    setActiveButton("[data-category-filter]", "categoryFilter", filterState.category);
+                    filterCourses();
+                });
+            });
+
+            document.querySelectorAll("[data-status-filter]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    filterState.status = button.dataset.statusFilter;
+                    setActiveButton("[data-status-filter]", "statusFilter", filterState.status);
+                    filterCourses();
+                });
+            });
+
+            searchInput?.addEventListener("input", (event) => {
+                filterState.query = event.target.value;
+                filterCourses();
+            });
+
+            document.querySelectorAll("[data-open-video]").forEach((trigger) => {
+                trigger.addEventListener("click", (event) => {
+                    event.preventDefault();
+                    openVideoModal(trigger.dataset.videoUrl);
+                });
+            });
+
+            document.querySelectorAll("[data-course-cover-img]").forEach((image) => {
+                image.addEventListener("error", () => {
+                    image.hidden = true;
+                    image.parentElement?.querySelector("[data-course-cover-fallback]")?.removeAttribute("hidden");
+                }, { once: true });
+            });
+
+            modal?.addEventListener("click", (event) => {
+                if (event.target === modal) closeVideoModal();
+            });
+            document.querySelector("[data-close-video]")?.addEventListener("click", closeVideoModal);
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && modal?.dataset.open === "true") closeVideoModal();
+            });
+        })();
     </script>
 </body>
 </html>

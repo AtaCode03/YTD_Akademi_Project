@@ -1,0 +1,69 @@
+@model string
+@functions {
+    private static bool IsActive(string? active, string key) =>
+        string.Equals(active, key, StringComparison.OrdinalIgnoreCase);
+}
+@{
+    var active = Model ?? string.Empty;
+    var items = new[]
+    {
+        new { Key = "Dashboard", Label = "Dashboard", Icon = "dashboard", Url = "/Dashboard" },
+        new { Key = "Training", Label = "Akademi", Icon = "school", Url = "/Training" },
+        new { Key = "Hisseler", Label = "Hisseler", Icon = "show_chart", Url = "/Hisseler" },
+        new { Key = "Portfoyum", Label = "Portföyüm", Icon = "account_balance_wallet", Url = "/Portfoyum" }
+    };
+}
+<aside class="ft-sidebar" aria-label="Ana navigasyon">
+    <div class="ft-brand">
+        <strong>YTD Akademi</strong>
+        <span>Finansal Simülasyon</span>
+    </div>
+
+    <nav class="ft-nav" aria-label="Birincil">
+        @foreach (var item in items)
+        {
+            var current = IsActive(active, item.Key) ? "page" : null;
+            <a href="@item.Url" aria-current="@current">
+                <span class="material-symbols-outlined @(IsActive(active, item.Key) ? "fill-icon" : "")">@item.Icon</span>
+                <span>@item.Label</span>
+            </a>
+        }
+    </nav>
+
+    <nav class="ft-nav ft-nav-bottom" aria-label="Yardımcı">
+        <a href="/Profile/Settings" aria-current="@(IsActive(active, "Settings") ? "page" : null)">
+            <span class="material-symbols-outlined @(IsActive(active, "Settings") ? "fill-icon" : "")">settings</span>
+            <span>Ayarlar</span>
+        </a>
+        <a href="#" data-app-sidebar-logout>
+            <span class="material-symbols-outlined">logout</span>
+            <span>Çıkış</span>
+        </a>
+    </nav>
+</aside>
+
+<nav class="ft-mobile-nav" aria-label="Mobil navigasyon">
+    @foreach (var item in items)
+    {
+        var current = IsActive(active, item.Key) ? "page" : null;
+        <a href="@item.Url" aria-current="@current">
+            <span class="material-symbols-outlined @(IsActive(active, item.Key) ? "fill-icon" : "")">@item.Icon</span>
+            <span>@item.Label</span>
+        </a>
+    }
+</nav>
+
+<script>
+    (() => {
+        const logoutBtn = document.querySelector('[data-app-sidebar-logout]');
+        if (!logoutBtn || logoutBtn.dataset.bound === 'true') return;
+        logoutBtn.dataset.bound = 'true';
+        logoutBtn.addEventListener('click', async (event) => {
+            event.preventDefault();
+            try { await fetch('/api/account/logout', { method: 'POST' }); } catch (error) {}
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('refreshToken');
+            window.location.replace('/Home/Index');
+        });
+    })();
+</script>

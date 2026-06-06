@@ -1,24 +1,61 @@
-# .NET Core
-bin/
-obj/
+# Build output
+[Bb]in/
+[Oo]bj/
+**/build-check*/
 .vs/
+TestResults/
+coverage/
+*.trx
+
+# IDE and OS files
 *.user
 *.suo
+*.userosscache
+*.sln.docstates
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+ehthumbs.db
 
-# Build and log files
+# Logs, temporary exports and archives
 *.log
+*.out.log
+*.err.log
+*.err
+*.tmp
 *.zip
 *.rar
+*.7z
 build_output.txt
 build_errors.txt
+build_log.txt
 run_log.txt
+run_*.log
+run_*.err
 kap_out.txt
+kap_*_chunk.js
 
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+src/appsettings.Local.json
+src/appsettings.*.local.json
+src/appsettings.Production.json
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+
+# Runtime uploads
+src/wwwroot/images/profiles/*
+!src/wwwroot/images/profiles/.gitkeep
+
+# Generated document render previews
+**/docx_render*/
+**/guncel_rapor_render*/

@@ -1,452 +1,146 @@
+@using System.Globalization
+@using System.Text.Json
 @model YTDAkademi.Models.ProfileSettingsViewModel
 @{
     Layout = null;
+    var tr = new CultureInfo("tr-TR");
+    var displayName = string.IsNullOrWhiteSpace(Model.FullName) ? "YTD Akademi" : Model.FullName.Trim();
+    var avatarInitial = displayName[..1].ToUpper(tr);
+    var displayNameJson = JsonSerializer.Serialize(displayName);
+    var avatarInitialJson = JsonSerializer.Serialize(avatarInitial);
 }
 <!DOCTYPE html>
-<html class="dark" lang="tr">
+<html lang="tr">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>YTD Akademi | Profil Ayarları</title>
-<meta name="description" content="YTD Akademi profil ayarları sayfası. Kişisel bilgilerinizi ve profil fotoğrafınızı güncelleyin." />
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600&family=Space_Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script>
-    tailwind.config = {
-        darkMode: "class",
-        theme: {
-            extend: {
-                colors: {
-                    "on-error": "#690005",
-                    "surface-bright": "#393939",
-                    "secondary-fixed-dim": "#4edea3",
-                    "surface-container-high": "#2a2a2a",
-                    "on-surface-variant": "#c5c6cf",
-                    "on-secondary-fixed": "#002113",
-                    "secondary-container": "#00a572",
-                    "on-error-container": "#ffdad6",
-                    "tertiary-container": "#cca730",
-                    "on-secondary-fixed-variant": "#005236",
-                    "outline-variant": "#45464e",
-                    "on-tertiary": "#3c2f00",
-                    "tertiary-fixed-dim": "#e9c349",
-                    "inverse-primary": "#505e83",
-                    "on-secondary": "#003824",
-                    "surface-dim": "#131313",
-                    "primary-fixed": "#dae2ff",
-                    "tertiary": "#e9c349",
-                    "background": "#131313",
-                    "secondary-fixed": "#6ffbbe",
-                    "secondary": "#4edea3",
-                    "surface-container-lowest": "#0e0e0e",
-                    "on-primary-fixed": "#0b1a3b",
-                    "on-tertiary-container": "#4f3d00",
-                    "on-secondary-container": "#00311f",
-                    "error": "#ffb4ab",
-                    "inverse-on-surface": "#313030",
-                    "on-primary-fixed-variant": "#384669",
-                    "on-primary": "#212f52",
-                    "surface": "#131313",
-                    "on-tertiary-fixed-variant": "#574500",
-                    "primary": "#b8c6f0",
-                    "error-container": "#93000a",
-                    "on-surface": "#e5e2e1",
-                    "on-primary-container": "#8593bb",
-                    "surface-container-low": "#1c1b1b",
-                    "on-background": "#e5e2e1",
-                    "surface-container": "#201f1f",
-                    "primary-fixed-dim": "#b8c6f0",
-                    "primary-container": "#1d2b4d",
-                    "outline": "#8f9099",
-                    "tertiary-fixed": "#ffe088",
-                    "surface-tint": "#b8c6f0",
-                    "surface-container-highest": "#353534",
-                    "on-tertiary-fixed": "#241a00",
-                    "inverse-surface": "#e5e2e1",
-                    "surface-variant": "#353534"
-                },
-                fontFamily: {
-                    "headline": ["Manrope"],
-                    "body": ["Inter"],
-                    "label": ["Space Grotesk"]
-                },
-                borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
-            },
-        },
-    }
-</script>
-<style>
-    body { background-color: #131313; color: #e5e2e1; font-family: 'Inter', sans-serif; }
-    .glass { background: rgba(29, 43, 77, 0.4); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); }
-    .glass-subtle { background: rgba(29, 43, 77, 0.25); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.03); }
-    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-    .fill-icon { font-variation-settings: 'FILL' 1; }
-
-    /* Custom input styling - !important to override Tailwind forms plugin */
-    .form-input-dark {
-        background-color: #1c1b1b !important;
-        background: #1c1b1b !important;
-        border: 1px solid rgba(69, 70, 78, 0.5) !important;
-        color: #e5e2e1 !important;
-        color-scheme: dark;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .form-input-dark:focus {
-        border-color: #4edea3 !important;
-        box-shadow: 0 0 0 3px rgba(78, 222, 163, 0.1), 0 0 20px rgba(78, 222, 163, 0.05) !important;
-        outline: none !important;
-        background-color: #1c1b1b !important;
-        color: #e5e2e1 !important;
-    }
-    .form-input-dark::placeholder { color: rgba(197, 198, 207, 0.35) !important; }
-    .form-input-dark:hover { border-color: rgba(69, 70, 78, 0.8) !important; }
-
-    /* Select dropdown options */
-    .form-input-dark option {
-        background-color: #1c1b1b !important;
-        color: #e5e2e1 !important;
-        padding: 8px;
-    }
-
-    /* Browser autofill override (Chrome/Edge) */
-    .form-input-dark:-webkit-autofill,
-    .form-input-dark:-webkit-autofill:hover,
-    .form-input-dark:-webkit-autofill:focus {
-        -webkit-text-fill-color: #e5e2e1 !important;
-        -webkit-box-shadow: 0 0 0px 1000px #1c1b1b inset !important;
-        box-shadow: 0 0 0px 1000px #1c1b1b inset !important;
-        border-color: rgba(69, 70, 78, 0.5) !important;
-        caret-color: #e5e2e1;
-    }
-
-    /* Ensure all form elements respect dark theme */
-    input, select, textarea {
-        color-scheme: dark;
-    }
-
-    /* Avatar pulse ring animation */
-    @@keyframes avatar-pulse {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(78, 222, 163, 0.4); }
-        50% { box-shadow: 0 0 0 12px rgba(78, 222, 163, 0); }
-    }
-    .avatar-ring { animation: avatar-pulse 3s infinite; }
-
-    /* Success toast animation */
-    @@keyframes toast-in {
-        from { transform: translateY(-20px) scale(0.95); opacity: 0; }
-        to { transform: translateY(0) scale(1); opacity: 1; }
-    }
-    .toast-animate { animation: toast-in 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-
-    /* Subtle shimmer for section headers */
-    @@keyframes shimmer-text {
-        0% { background-position: -200% center; }
-        100% { background-position: 200% center; }
-    }
-    .text-shimmer {
-        background: linear-gradient(90deg, #4edea3, #b8c6f0, #e9c349, #4edea3);
-        background-size: 200% auto;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        animation: shimmer-text 6s linear infinite;
-    }
-
-    /* File input custom styling */
-    input[type="file"]::file-selector-button {
-        background: linear-gradient(135deg, #00a572, #4edea3);
-        color: #002113;
-        border: none;
-        padding: 8px 16px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-family: 'Space Grotesk', sans-serif;
-        cursor: pointer;
-        transition: all 0.2s;
-        margin-right: 12px;
-    }
-    input[type="file"]::file-selector-button:hover {
-        background: linear-gradient(135deg, #4edea3, #6ffbbe);
-        transform: scale(1.02);
-    }
-
-    /* Scroll bar custom */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #131313; }
-    ::-webkit-scrollbar-thumb { background: #45464e; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #8f9099; }
-</style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YTD Akademi | Profil Ayarları</title>
+    <meta name="description" content="YTD Akademi profil ayarları sayfası. Kişisel bilgilerinizi ve profil fotoğrafınızı güncelleyin." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;650;750;850&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/fintech.css" asp-append-version="true" />
+    <script src="~/js/fintech-ui.js" asp-append-version="true" defer></script>
 </head>
-<body class="flex min-h-screen overflow-x-hidden">
+<body class="ft-app">
+    @await Html.PartialAsync("_AppSidebar", "Settings")
 
-<!-- ══════════════════════════════════════════════════════════════════════ -->
-<!-- SideNavBar (Dashboard ile tutarlı)                                    -->
-<!-- ══════════════════════════════════════════════════════════════════════ -->
-<aside class="bg-[#131313] dark:bg-[#131313] font-['Manrope'] tracking-tight h-screen w-64 fixed left-0 top-0 z-40 shadow-[0px_24px_48px_rgba(29,43,77,0.4)] flex flex-col py-6">
-    <div class="px-6 mb-10">
-        <span class="text-2xl font-black text-[#4EDE83] tracking-tighter">YTD Akademi</span>
-        <p class="text-[10px] text-on-surface-variant opacity-50 uppercase tracking-[0.2em] mt-1">The Digital Architect</p>
-    </div>
-    <nav class="flex-1 space-y-1">
-        <a class="flex items-center gap-3 px-4 py-3 text-[#E5E2E1] opacity-70 hover:bg-[#1D2B4D] hover:opacity-100 transition-all duration-300" href="/Dashboard">
-            <span class="material-symbols-outlined">dashboard</span>
-            <span>Dashboard</span>
-        </a>
-        <a class="flex items-center gap-3 px-4 py-3 text-[#E5E2E1] opacity-70 hover:bg-[#1D2B4D] hover:opacity-100 transition-all duration-300" href="/Training">
-            <span class="material-symbols-outlined">school</span>
-            <span>Eğitimlerim</span>
-        </a>
-        <a class="flex items-center gap-3 px-4 py-3 text-[#E5E2E1] opacity-70 hover:bg-[#1D2B4D] hover:opacity-100 transition-all duration-300" href="#">
-            <span class="material-symbols-outlined">analytics</span>
-            <span>Analyst</span>
-        </a>
-        <a class="flex items-center gap-3 px-4 py-3 text-[#E5E2E1] opacity-70 hover:bg-[#1D2B4D] hover:opacity-100 transition-all duration-300" href="#">
-            <span class="material-symbols-outlined">workspace_premium</span>
-            <span>Master</span>
-        </a>
-        <a class="flex items-center gap-3 px-4 py-3 text-[#E5E2E1] opacity-70 hover:bg-[#1D2B4D] hover:opacity-100 transition-all duration-300" href="#">
-            <span class="material-symbols-outlined">show_chart</span>
-            <span>Market Data</span>
-        </a>
-    </nav>
-    <div class="mt-auto px-4 space-y-6">
-        <button class="w-full py-3 bg-[#4EDE83] text-[#003824] font-bold rounded-xl text-sm transition-transform active:scale-95">Upgrade to Master</button>
-        <div class="space-y-1 border-t border-outline-variant/20 pt-4">
-            <a class="flex items-center gap-3 px-4 py-3 text-[#4EDE83] bg-[#1D2B4D] rounded-r-lg border-l-4 border-[#4EDE83] translate-x-1 transition-transform" href="/Profile/Settings">
-                <span class="material-symbols-outlined fill-icon">settings</span>
-                <span class="font-bold">Settings</span>
-            </a>
-            <a class="flex items-center gap-3 px-4 py-2 text-[#E5E2E1] opacity-60 hover:opacity-100 transition-opacity text-sm" href="#">
-                <span class="material-symbols-outlined text-lg">help_outline</span>
-                <span>Support</span>
-            </a>
-            <a id="logoutBtn" class="flex items-center gap-3 px-4 py-2 text-error/60 hover:text-error transition-all text-sm cursor-pointer" href="#">
-                <span class="material-symbols-outlined text-lg">logout</span>
-                <span>Çıkış Yap</span>
-            </a>
-        </div>
-    </div>
-</aside>
-<script>
-    document.getElementById('logoutBtn')?.addEventListener('click', async (e) => {
-        e.preventDefault();
-        try { await fetch('/api/account/logout', { method: 'POST' }); } catch(e) {}
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        window.location.replace("/Home/Index");
-    });
-</script>
-
-<!-- ══════════════════════════════════════════════════════════════════════ -->
-<!-- Main Content                                                          -->
-<!-- ══════════════════════════════════════════════════════════════════════ -->
-<main class="flex-1 ml-64 min-h-screen bg-surface">
-
-    <!-- Top Header Bar -->
-    <header class="bg-[#131313]/80 backdrop-blur-xl fixed top-0 right-0 w-[calc(100%-16rem)] z-30 border-b border-[#1D2B4D]/30 flex justify-between items-center h-16 px-8">
-        <div class="flex items-center gap-4">
-            <span class="material-symbols-outlined text-on-surface-variant/60">settings</span>
-            <div>
-                <h1 class="font-headline font-bold text-lg leading-tight">Profil Ayarları</h1>
-                <p class="text-[10px] font-label text-on-surface-variant/50 uppercase tracking-widest">Kişisel Bilgiler & Fotoğraf</p>
-            </div>
-        </div>
-        <div class="flex items-center gap-4">
-            <a href="/Dashboard" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container border border-outline-variant/10 hover:bg-primary-container/40 transition-all text-sm text-on-surface-variant">
-                <span class="material-symbols-outlined text-base">arrow_back</span>
-                Dashboard'a Dön
-            </a>
-        </div>
-    </header>
-
-    <!-- Content Canvas -->
-    <div class="pt-24 pb-16 px-10">
-
-        <!-- ✅ Success Toast -->
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div id="successToast" class="toast-animate fixed top-20 right-8 z-50 flex items-center gap-3 bg-secondary-container/90 backdrop-blur-xl text-on-secondary-container px-6 py-4 rounded-2xl shadow-[0_20px_60px_rgba(0,165,114,0.3)] border border-[#4EDE83]/20">
-                <span class="material-symbols-outlined fill-icon text-[#4EDE83] text-2xl">check_circle</span>
+    <div class="ft-shell">
+        <main class="ft-main">
+            <header class="ft-topbar">
                 <div>
-                    <p class="font-bold text-sm">Başarılı!</p>
-                    <p class="text-xs opacity-80">@TempData["SuccessMessage"]</p>
+                    <p class="ft-eyebrow">Profile Settings</p>
+                    <h1 class="ft-page-title">Profil Ayarları</h1>
                 </div>
-                <button onclick="document.getElementById('successToast').remove()" class="ml-4 text-on-secondary-container/50 hover:text-on-secondary-container transition-colors">
-                    <span class="material-symbols-outlined text-lg">close</span>
-                </button>
-            </div>
-            <script>setTimeout(() => document.getElementById('successToast')?.remove(), 5000);</script>
-        }
+                <a class="ft-btn ghost" asp-controller="Dashboard" asp-action="Index">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                    <span class="ft-hide-mobile">Dashboard'a Dön</span>
+                </a>
+            </header>
 
-        <!-- Page Title Section -->
-        <div class="mb-10">
-            <h2 class="font-headline text-3xl font-extrabold tracking-tight mb-2">
-                Profilini <span class="text-shimmer">Özelleştir</span>
-            </h2>
-            <p class="text-on-surface-variant text-base max-w-lg">
-                Bilgilerini güncel tutarak platformdan en iyi deneyimi al. Tüm veriler güvenli bir şekilde şifrelenerek saklanır.
-            </p>
-        </div>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="ft-toast" data-ft-toast data-show="true">@TempData["SuccessMessage"]</div>
+            }
 
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <!-- FORM: Profile Settings                                         -->
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <form asp-action="Settings" asp-controller="Profile" method="post" enctype="multipart/form-data" class="space-y-8">
-            @Html.AntiForgeryToken()
+            <form asp-action="Settings" asp-controller="Profile" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-                <!-- ────────────────────────────────────────────────────── -->
-                <!-- LEFT PANEL: Profil Fotoğrafı & Bilgi Kartı             -->
-                <!-- ────────────────────────────────────────────────────── -->
-                <div class="lg:col-span-4 space-y-6">
-
-                    <!-- Avatar Card -->
-                    <div class="glass rounded-3xl p-8 text-center">
-                        <div class="relative inline-block mb-6">
-                            <!-- Avatar Image -->
-                            <div class="w-36 h-36 rounded-full mx-auto overflow-hidden border-4 border-[#4EDE83]/30 avatar-ring relative group">
-                                @if (!string.IsNullOrEmpty(Model.ProfileImageUrl))
-                                {
-                                    <img id="profilePreview" src="@Model.ProfileImageUrl" alt="Profil Fotoğrafı" class="w-full h-full object-cover" />
-                                }
-                                else
-                                {
-                                    <div id="profilePreview" class="w-full h-full bg-primary-container flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-6xl text-primary/60">person</span>
-                                    </div>
-                                }
-                                <!-- Hover overlay -->
-                                <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer" onclick="document.getElementById('profileImageInput').click()">
-                                    <span class="material-symbols-outlined text-3xl text-white">photo_camera</span>
-                                </div>
-                            </div>
-                            <!-- Online badge -->
-                            <div class="absolute bottom-2 right-2 w-5 h-5 bg-[#4EDE83] rounded-full border-[3px] border-[#131313]"></div>
+                <section class="ft-profile-layout">
+                    <aside class="ft-card ft-avatar-card">
+                        <div class="ft-avatar" id="avatarFrame" style="--ft-logo-gradient: linear-gradient(135deg, #00d084, #4f8cff);">
+                            @if (!string.IsNullOrWhiteSpace(Model.ProfileImageUrl))
+                            {
+                                <img id="profilePreview" src="@Model.ProfileImageUrl" alt="@displayName profil fotoğrafı" />
+                            }
+                            else
+                            {
+                                <div id="profilePreview" class="ft-avatar-placeholder">@avatarInitial</div>
+                            }
+                            <button class="ft-avatar-action" type="button" data-avatar-trigger aria-label="Profil fotoğrafını değiştir">
+                                <span class="material-symbols-outlined">photo_camera</span>
+                            </button>
                         </div>
 
-                        <h3 class="font-headline font-bold text-xl mb-1">@Model.FullName</h3>
-                        <p class="text-on-surface-variant text-sm mb-6">@Model.Email</p>
+                        <div>
+                            <h2 class="ft-section-title">@displayName</h2>
+                            <p class="ft-muted" style="margin: 8px 0 0;">@(Model.Email ?? "E-posta bilgisi yok")</p>
+                        </div>
 
-                        <!-- Upload Button -->
-                        <label for="profileImageInput" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-container to-[#1D2B4D] hover:from-[#1D2B4D] hover:to-primary-container text-primary rounded-xl cursor-pointer transition-all duration-300 hover:shadow-[0_8px_30px_rgba(29,43,77,0.5)] active:scale-95 font-label font-medium text-sm border border-white/5">
-                            <span class="material-symbols-outlined text-lg">upload</span>
-                            Fotoğrafı Değiştir
+                        <label class="ft-btn primary" for="profileImageInput">
+                            <span class="material-symbols-outlined">upload</span>
+                            Fotoğraf Yükle
                         </label>
-                        <input type="file" id="profileImageInput" name="ProfileImage" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="previewImage(this)" />
-                        <p class="text-[11px] text-on-surface-variant/40 mt-3 font-label">JPG, PNG veya WEBP • Maks 5MB</p>
-                        <span asp-validation-for="ProfileImage" class="text-error text-xs mt-1 block"></span>
-                    </div>
+                        <input class="ft-file-input" type="file" id="profileImageInput" name="ProfileImage" accept=".jpg,.jpeg,.png,.webp" />
+                        <span asp-validation-for="ProfileImage" class="ft-validation"></span>
+                        <p class="ft-muted" style="max-width: 280px; margin: 0;">JPG, PNG veya WEBP. Maksimum dosya boyutu 5 MB.</p>
 
-                    <!-- Account Info Card -->
-                    <div class="glass-subtle rounded-3xl p-6 space-y-4">
-                        <h4 class="font-label uppercase text-[11px] tracking-widest text-on-surface-variant/50 mb-4 flex items-center gap-2">
-                            <span class="material-symbols-outlined text-base">info</span>
-                            Hesap Bilgileri
-                        </h4>
-                        <div class="flex items-center gap-3 text-sm">
-                            <span class="material-symbols-outlined text-lg text-primary/60">mail</span>
-                            <div>
-                                <p class="text-[10px] text-on-surface-variant/40 uppercase font-label">E-Posta</p>
-                                <p class="text-on-surface">@Model.Email</p>
+                        <div class="ft-panel-flat" style="width: 100%; padding: 16px; text-align: left;">
+                            <span class="ft-stat-label">Hesap Durumu</span>
+                            <div style="display: grid; gap: 10px;">
+                                <span class="ft-pill green" style="justify-content: flex-start;">
+                                    <span class="material-symbols-outlined">verified_user</span>
+                                    Doğrulanmış
+                                </span>
+                                <span class="ft-pill" style="justify-content: flex-start;">
+                                    <span class="material-symbols-outlined">lock</span>
+                                    Güvenli Profil
+                                </span>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 text-sm">
-                            <span class="material-symbols-outlined text-lg text-secondary/60">verified_user</span>
-                            <div>
-                                <p class="text-[10px] text-on-surface-variant/40 uppercase font-label">Hesap Durumu</p>
-                                <p class="text-secondary font-medium">Doğrulanmış ✓</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3 text-sm">
-                            <span class="material-symbols-outlined text-lg text-tertiary/60">shield</span>
-                            <div>
-                                <p class="text-[10px] text-on-surface-variant/40 uppercase font-label">Güvenlik</p>
-                                <p class="text-on-surface">AES-256 Şifreli</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                    </aside>
 
-                <!-- ────────────────────────────────────────────────────── -->
-                <!-- RIGHT PANEL: Form Alanları                             -->
-                <!-- ────────────────────────────────────────────────────── -->
-                <div class="lg:col-span-8 space-y-6">
-
-                    <!-- Section: Kişisel Bilgiler -->
-                    <div class="glass rounded-3xl p-8 space-y-6">
-                        <div class="flex items-center gap-3 mb-2">
-                            <div class="p-2.5 bg-secondary-container/20 rounded-xl">
-                                <span class="material-symbols-outlined text-[#4EDE83] text-xl">person</span>
-                            </div>
-                            <div>
-                                <h3 class="font-headline font-bold text-lg">Kişisel Bilgiler</h3>
-                                <p class="text-[11px] font-label text-on-surface-variant/50 uppercase tracking-widest">Temel Profil Verileri</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <!-- Ad Soyad -->
-                            <div class="space-y-2">
-                                <label asp-for="FullName" class="block text-xs font-label uppercase tracking-widest text-on-surface-variant/70">Ad Soyad *</label>
-                                <div class="relative">
-                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/30 text-lg">badge</span>
-                                    <input asp-for="FullName" class="form-input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" placeholder="Adınız Soyadınız" />
+                    <section class="ft-grid" style="gap: 18px;">
+                        <article class="ft-card ft-form-card">
+                            <div class="ft-section-header">
+                                <div>
+                                    <p class="ft-eyebrow">Personal</p>
+                                    <h2 class="ft-section-title">Kişisel Bilgiler</h2>
                                 </div>
-                                <span asp-validation-for="FullName" class="text-error text-xs"></span>
+                                <span class="ft-pill">Temel Profil</span>
                             </div>
 
-                            <!-- Telefon -->
-                            <div class="space-y-2">
-                                <label asp-for="PhoneNumber" class="block text-xs font-label uppercase tracking-widest text-on-surface-variant/70">Telefon</label>
-                                <div class="relative">
-                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/30 text-lg">phone</span>
-                                    <input asp-for="PhoneNumber" class="form-input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" placeholder="+90 5XX XXX XX XX" />
+                            <div class="ft-form-grid">
+                                <div class="ft-field">
+                                    <label asp-for="FullName">Ad Soyad *</label>
+                                    <input asp-for="FullName" class="ft-input" placeholder="Adınız Soyadınız" autocomplete="name" />
+                                    <span asp-validation-for="FullName" class="ft-validation"></span>
                                 </div>
-                                <span asp-validation-for="PhoneNumber" class="text-error text-xs"></span>
-                            </div>
 
-                            <!-- Doğum Tarihi -->
-                            <div class="space-y-2">
-                                <label asp-for="DateOfBirth" class="block text-xs font-label uppercase tracking-widest text-on-surface-variant/70">Doğum Tarihi</label>
-                                <div class="relative">
-                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/30 text-lg">calendar_month</span>
-                                    <input asp-for="DateOfBirth" type="date" class="form-input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm [color-scheme:dark]" />
+                                <div class="ft-field">
+                                    <label asp-for="PhoneNumber">Telefon</label>
+                                    <input asp-for="PhoneNumber" class="ft-input" placeholder="+90 5XX XXX XX XX" autocomplete="tel" />
+                                    <span asp-validation-for="PhoneNumber" class="ft-validation"></span>
                                 </div>
-                                <span asp-validation-for="DateOfBirth" class="text-error text-xs"></span>
-                            </div>
 
-                            <!-- Şehir -->
-                            <div class="space-y-2">
-                                <label asp-for="City" class="block text-xs font-label uppercase tracking-widest text-on-surface-variant/70">Şehir</label>
-                                <div class="relative">
-                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/30 text-lg">location_city</span>
-                                    <input asp-for="City" class="form-input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" placeholder="İstanbul" />
+                                <div class="ft-field">
+                                    <label asp-for="DateOfBirth">Doğum Tarihi</label>
+                                    <input asp-for="DateOfBirth" type="date" class="ft-input" />
+                                    <span asp-validation-for="DateOfBirth" class="ft-validation"></span>
                                 </div>
-                                <span asp-validation-for="City" class="text-error text-xs"></span>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Section: Profesyonel Bilgiler -->
-                    <div class="glass rounded-3xl p-8 space-y-6">
-                        <div class="flex items-center gap-3 mb-2">
-                            <div class="p-2.5 bg-tertiary-container/20 rounded-xl">
-                                <span class="material-symbols-outlined text-tertiary text-xl">work</span>
+                                <div class="ft-field">
+                                    <label asp-for="City">Şehir</label>
+                                    <input asp-for="City" class="ft-input" placeholder="İstanbul" autocomplete="address-level2" />
+                                    <span asp-validation-for="City" class="ft-validation"></span>
+                                </div>
                             </div>
-                            <div>
-                                <h3 class="font-headline font-bold text-lg">Profesyonel Bilgiler</h3>
-                                <p class="text-[11px] font-label text-on-surface-variant/50 uppercase tracking-widest">Kariyer & Eğitim</p>
-                            </div>
-                        </div>
+                        </article>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <!-- Eğitim Durumu -->
-                            <div class="space-y-2">
-                                <label asp-for="EducationLevel" class="block text-xs font-label uppercase tracking-widest text-on-surface-variant/70">Eğitim Durumu</label>
-                                <div class="relative">
-                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/30 text-lg">school</span>
-                                    <select asp-for="EducationLevel" class="form-input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm appearance-none cursor-pointer">
+                        <article class="ft-card ft-form-card">
+                            <div class="ft-section-header">
+                                <div>
+                                    <p class="ft-eyebrow">Career</p>
+                                    <h2 class="ft-section-title">Eğitim ve Meslek</h2>
+                                </div>
+                                <span class="ft-pill amber">Profil Sinyali</span>
+                            </div>
+
+                            <div class="ft-form-grid">
+                                <div class="ft-field">
+                                    <label asp-for="EducationLevel">Eğitim Durumu</label>
+                                    <select asp-for="EducationLevel" class="ft-input">
                                         <option value="">Seçiniz...</option>
                                         <option value="İlkokul">İlkokul</option>
                                         <option value="Ortaokul">Ortaokul</option>
@@ -457,124 +151,111 @@
                                         <option value="Doktora">Doktora</option>
                                         <option value="Diğer">Diğer</option>
                                     </select>
-                                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant/30 text-lg pointer-events-none">expand_more</span>
+                                    <span asp-validation-for="EducationLevel" class="ft-validation"></span>
                                 </div>
-                                <span asp-validation-for="EducationLevel" class="text-error text-xs"></span>
-                            </div>
 
-                            <!-- Meslek -->
-                            <div class="space-y-2">
-                                <label asp-for="Occupation" class="block text-xs font-label uppercase tracking-widest text-on-surface-variant/70">Meslek</label>
-                                <div class="relative">
-                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/30 text-lg">business_center</span>
-                                    <input asp-for="Occupation" class="form-input-dark w-full pl-10 pr-4 py-3 rounded-xl text-sm" placeholder="Yazılım Mühendisi" />
+                                <div class="ft-field">
+                                    <label asp-for="Occupation">Meslek</label>
+                                    <input asp-for="Occupation" class="ft-input" placeholder="Yazılım Mühendisi" autocomplete="organization-title" />
+                                    <span asp-validation-for="Occupation" class="ft-validation"></span>
                                 </div>
-                                <span asp-validation-for="Occupation" class="text-error text-xs"></span>
                             </div>
-                        </div>
-                    </div>
+                        </article>
 
-                    <!-- Section: Hakkımda -->
-                    <div class="glass rounded-3xl p-8 space-y-6">
-                        <div class="flex items-center gap-3 mb-2">
-                            <div class="p-2.5 bg-primary-container/40 rounded-xl">
-                                <span class="material-symbols-outlined text-primary text-xl">edit_note</span>
+                        <article class="ft-card ft-form-card">
+                            <div class="ft-section-header">
+                                <div>
+                                    <p class="ft-eyebrow">About</p>
+                                    <h2 class="ft-section-title">Hakkımda</h2>
+                                </div>
+                                <span class="ft-pill"><span id="currentChars">@(Model.AboutMe?.Length ?? 0)</span>/500</span>
                             </div>
-                            <div>
-                                <h3 class="font-headline font-bold text-lg">Hakkımda</h3>
-                                <p class="text-[11px] font-label text-on-surface-variant/50 uppercase tracking-widest">Kendini Tanıt</p>
-                            </div>
-                        </div>
 
-                        <div class="space-y-2">
-                            <div class="relative">
-                                <textarea asp-for="AboutMe" rows="5" maxlength="500" class="form-input-dark w-full px-4 py-3 rounded-xl text-sm resize-none" placeholder="Yatırım hedefleriniz, ilgi alanlarınız ve finansal deneyiminiz hakkında kısa bir bilgi yazın..." oninput="updateCharCount(this)"></textarea>
+                            <div class="ft-field">
+                                <label asp-for="AboutMe">Kısa Profil Notu</label>
+                                <textarea asp-for="AboutMe" rows="5" maxlength="500" class="ft-input ft-textarea" placeholder="Yatırım hedefleriniz, ilgi alanlarınız ve finansal deneyiminiz hakkında kısa bir bilgi yazın..."></textarea>
+                                <span asp-validation-for="AboutMe" class="ft-validation"></span>
                             </div>
-                            <div class="flex justify-between items-center">
-                                <span asp-validation-for="AboutMe" class="text-error text-xs"></span>
-                                <span id="charCount" class="text-[11px] font-label text-on-surface-variant/40">
-                                    <span id="currentChars">@(Model.AboutMe?.Length ?? 0)</span>/500
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+                        </article>
 
-                    <!-- Submit Section -->
-                    <div class="flex items-center justify-between pt-2">
-                        <p class="text-[11px] text-on-surface-variant/30 font-label flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm">lock</span>
-                            Verileriniz SSL/TLS ile şifreli olarak iletilir.
-                        </p>
-                        <div class="flex items-center gap-4">
-                            <a href="/Dashboard" class="px-6 py-3 rounded-xl text-sm text-on-surface-variant hover:text-on-surface border border-outline-variant/20 hover:border-outline-variant/40 transition-all">
-                                İptal
-                            </a>
-                            <button type="submit" id="btnSubmit" class="group relative px-10 py-3.5 bg-gradient-to-r from-[#00a572] via-[#4EDE83] to-[#6ffbbe] text-[#002113] font-bold rounded-xl text-sm transition-all duration-300 hover:shadow-[0_12px_40px_rgba(78,222,163,0.35)] active:scale-95 overflow-hidden">
-                                <span class="relative z-10 flex items-center gap-2 font-label">
-                                    <span class="material-symbols-outlined text-lg">save</span>
+                        <div class="ft-toolbar">
+                            <p class="ft-muted" style="margin: 0;">
+                                <span class="material-symbols-outlined" style="font-size: 17px; vertical-align: middle;">encrypted</span>
+                                Değişiklikler güvenli oturum üzerinden kaydedilir.
+                            </p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                <a class="ft-btn ghost" asp-controller="Dashboard" asp-action="Index">İptal</a>
+                                <button class="ft-btn primary" type="submit">
+                                    <span class="material-symbols-outlined">save</span>
                                     Değişiklikleri Kaydet
-                                </span>
-                                <!-- Hover shine effect -->
-                                <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-                            </button>
+                                </button>
+                            </div>
                         </div>
-                    </div>
-
-                </div>
-            </div>
-        </form>
-
+                    </section>
+                </section>
+            </form>
+        </main>
     </div>
-</main>
 
-<!-- ══════════════════════════════════════════════════════════════════════ -->
-<!-- Scripts                                                               -->
-<!-- ══════════════════════════════════════════════════════════════════════ -->
-<script>
-    // Profil fotoğrafı önizleme
-    function previewImage(input) {
-        if (input.files && input.files[0]) {
-            const file = input.files[0];
+    <script>
+        (() => {
+            const fileInput = document.getElementById("profileImageInput");
+            const avatarFrame = document.getElementById("avatarFrame");
+            const displayName = @Html.Raw(displayNameJson);
+            const initial = @Html.Raw(avatarInitialJson);
+            const preview = () => document.getElementById("profilePreview");
 
-            // Boyut kontrolü (5MB)
-            if (file.size > 5 * 1024 * 1024) {
-                alert('Dosya boyutu 5 MB\'dan büyük olamaz.');
-                input.value = '';
-                return;
+            function showPlaceholder() {
+                const current = preview();
+                const placeholder = document.createElement("div");
+                placeholder.id = "profilePreview";
+                placeholder.className = "ft-avatar-placeholder";
+                placeholder.textContent = initial;
+                current?.replaceWith(placeholder);
             }
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const container = document.getElementById('profilePreview');
-                if (container.tagName === 'IMG') {
-                    container.src = e.target.result;
-                } else {
-                    // Eğer placeholder div ise img'ye çevir
-                    const img = document.createElement('img');
-                    img.id = 'profilePreview';
-                    img.src = e.target.result;
-                    img.alt = 'Profil Fotoğrafı';
-                    img.className = 'w-full h-full object-cover';
-                    container.parentNode.replaceChild(img, container);
+            function showImage(src) {
+                const current = preview();
+                const image = document.createElement("img");
+                image.id = "profilePreview";
+                image.alt = `${displayName} profil fotoğrafı`;
+                image.src = src;
+                image.onerror = showPlaceholder;
+                current?.replaceWith(image);
+            }
+
+            document.querySelector("[data-avatar-trigger]")?.addEventListener("click", () => fileInput?.click());
+            preview()?.tagName === "IMG" && (preview().onerror = showPlaceholder);
+
+            fileInput?.addEventListener("change", () => {
+                const file = fileInput.files?.[0];
+                if (!file) return;
+
+                if (file.size > 5 * 1024 * 1024) {
+                    window.YTDFintech?.showToast("Dosya boyutu 5 MB'dan büyük olamaz.");
+                    fileInput.value = "";
+                    return;
                 }
-            };
-            reader.readAsDataURL(file);
-        }
-    }
 
-    // Hakkımda karakter sayacı
-    function updateCharCount(el) {
-        document.getElementById('currentChars').textContent = el.value.length;
-        const counter = document.getElementById('charCount');
-        if (el.value.length > 450) {
-            counter.classList.add('text-error');
-            counter.classList.remove('text-on-surface-variant/40');
-        } else {
-            counter.classList.remove('text-error');
-            counter.classList.add('text-on-surface-variant/40');
-        }
-    }
-</script>
+                const reader = new FileReader();
+                reader.onload = event => showImage(event.target.result);
+                reader.readAsDataURL(file);
+            });
 
+            const about = document.getElementById("AboutMe");
+            const counter = document.getElementById("currentChars");
+            about?.addEventListener("input", () => {
+                counter.textContent = about.value.length.toString();
+            });
+
+            const toast = document.querySelector("[data-ft-toast]");
+            if (toast) {
+                setTimeout(() => {
+                    toast.dataset.show = "false";
+                }, 3200);
+            }
+        })();
+    </script>
+    <partial name="_ValidationScriptsPartial" />
 </body>
 </html>

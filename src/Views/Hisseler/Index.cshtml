@@ -1,0 +1,433 @@
+@using System.Globalization
+@model YTDAkademi.Models.HisselerViewModel
+@{
+    Layout = null;
+    var tr = new CultureInfo("tr-TR");
+    string Money(decimal value, int digits = 2) => value.ToString($"N{digits}", tr) + " TL";
+    var marketPill = Model.IsMarketOpen ? "green" : "amber";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>YTD Akademi | Hisseler</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;650;750;850&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="/css/fintech.css" rel="stylesheet"/>
+</head>
+<body class="ft-app">
+    @Html.AntiForgeryToken()
+    @await Html.PartialAsync("_AppSidebar", "Hisseler")
+
+    <div class="ft-shell">
+        <main class="ft-main">
+            <header class="ft-topbar">
+                <div>
+                    <p class="ft-eyebrow">Market</p>
+                    <h1 class="ft-page-title">BIST keşif ekranı</h1>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="ft-pill @marketPill">@Model.MarketStatusText</span>
+                    <span class="ft-pill green" data-balance-text>@Money(Model.SimulationBalance, 2)</span>
+                </div>
+            </header>
+
+            <section class="ft-grid ft-grid-4" aria-label="Market özeti">
+                <article class="ft-card ft-stat">
+                    <span class="ft-stat-label">Alım Gücü</span>
+                    <p class="ft-stat-value ft-positive" data-balance-text>@Money(Model.SimulationBalance, 2)</p>
+                </article>
+                <article class="ft-card ft-stat">
+                    <span class="ft-stat-label">Portföy</span>
+                    <p class="ft-stat-value" data-portfolio-value>@Money(Model.PortfolioMarketValue, 2)</p>
+                </article>
+                <article class="ft-card ft-stat">
+                    <span class="ft-stat-label">Canlı Fiyat</span>
+                    <p class="ft-stat-value" id="quoteCoverage">@Model.LiveQuoteCount/@Model.TotalQuoteCount</p>
+                </article>
+                <article class="ft-card ft-stat">
+                    <span class="ft-stat-label">İşlem</span>
+                    <p class="ft-stat-value" data-trade-count>@Model.TotalTradesCount</p>
+                </article>
+            </section>
+
+            <section class="ft-panel" style="padding:18px; margin-top:16px;">
+                <div style="display:grid; grid-template-columns:minmax(220px, 420px) minmax(0, 1fr) auto; gap:12px; align-items:center;">
+                    <label class="ft-search">
+                        <span class="material-symbols-outlined">search</span>
+                        <input class="ft-input" id="stockSearch" type="search" autocomplete="off" placeholder="Sembol veya şirket ara"/>
+                    </label>
+                    <div class="ft-segment" style="overflow-x:auto; justify-self:start;">
+                        <button type="button" data-category-option="all" aria-pressed="false">Tümü</button>
+                        <button type="button" data-category-option="bist30" aria-pressed="true">BIST 30</button>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <button type="button" data-category-option="@category.Key" aria-pressed="false">@category.Name</button>
+                        }
+                    </div>
+                    <button class="ft-btn ghost" id="manualRefreshBtn" type="button" aria-label="Fiyatları yenile">
+                        <span class="material-symbols-outlined">refresh</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="ft-panel" style="padding:10px; margin-top:16px;" aria-label="Hisse listesi">
+                @if (Model.Stocks.Any())
+                {
+                    <div class="ft-row-list" id="stockList">
+                        @foreach (var stock in Model.Stocks)
+                        {
+                            <article class="ft-data-row"
+                                     data-stock-row
+                                     data-symbol="@stock.Symbol"
+                                     data-name="@stock.Name.ToLower(tr)"
+                                     data-category="@stock.CategoryKey"
+                                     data-bist30="@stock.IsBist30.ToString().ToLowerInvariant()"
+                                     data-position="@stock.PositionQuantity"
+                                     data-average-cost="@stock.AverageCost.ToString(CultureInfo.InvariantCulture)"
+                                     data-price="0">
+                                <button class="ft-symbol" type="button" data-open-trade data-symbol="@stock.Symbol" aria-label="@stock.Symbol işlem ekranını aç">
+                                    <span class="ft-logo" data-asset-logo data-symbol="@stock.Symbol" data-name="@stock.Name">@stock.Symbol[..Math.Min(2, stock.Symbol.Length)]</span>
+                                    <span>
+                                        <strong>@stock.Symbol</strong>
+                                        <span>@stock.Name</span>
+                                    </span>
+                                </button>
+
+                                <div class="ft-hide-tablet">
+                                    <svg class="ft-sparkline ft-positive" viewBox="0 0 120 38" aria-hidden="true" data-sparkline>
+                                        <path class="fill" d=""></path>
+                                        <path class="line" d=""></path>
+                                    </svg>
+                                </div>
+
+                                <div>
+                                    <div class="ft-price" data-price-text>Yükleniyor</div>
+                                    <span class="ft-muted" data-updated-text>Veri bekleniyor</span>
+                                </div>
+
+                                <div style="display:flex; align-items:center; gap:8px; justify-content:flex-end;">
+                                    <span class="ft-pill" data-change-pill>--</span>
+                                    <button class="ft-btn primary" type="button" data-open-trade data-symbol="@stock.Symbol">AL/SAT</button>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="ft-empty">
+                        <div class="ft-empty-icon"><span class="material-symbols-outlined">query_stats</span></div>
+                        <h2>Hisse evreni hazırlanıyor</h2>
+                        <p>BIST sembolleri yüklendiğinde bu alan otomatik olarak dolacak.</p>
+                    </div>
+                }
+            </section>
+        </main>
+    </div>
+
+    <section class="ft-drawer" id="tradeDrawer" data-open="false" aria-label="Al sat paneli">
+        <div class="ft-drawer-backdrop"></div>
+        <aside class="ft-drawer-panel">
+            <div style="padding:22px;">
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:14px;">
+                    <div>
+                        <p class="ft-eyebrow">Trade Terminal</p>
+                        <h2 class="ft-page-title" id="drawerSymbol">--</h2>
+                        <p class="ft-muted" id="drawerName" style="margin:8px 0 0;">Hisse seç</p>
+                    </div>
+                    <button class="ft-btn ghost" type="button" data-drawer-close aria-label="Paneli kapat">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <div class="ft-grid ft-grid-2" style="margin-top:18px;">
+                    <div class="ft-panel-flat ft-stat">
+                        <span class="ft-stat-label">Fiyat</span>
+                        <p class="ft-stat-value" id="drawerPrice">--</p>
+                    </div>
+                    <div class="ft-panel-flat ft-stat">
+                        <span class="ft-stat-label">Pozisyon</span>
+                        <p class="ft-stat-value" id="drawerPosition">0 lot</p>
+                    </div>
+                </div>
+
+                <div style="margin-top:18px;">
+                    <div class="ft-segment" style="width:100%; grid-template-columns:1fr 1fr;">
+                        <button type="button" data-side="AL" aria-pressed="true">AL</button>
+                        <button type="button" data-side="SAT" aria-pressed="false">SAT</button>
+                    </div>
+                </div>
+
+                <div style="margin-top:18px;">
+                    <label class="ft-stat-label" for="orderQuantity">Lot</label>
+                    <input class="ft-input ft-number" id="orderQuantity" type="number" min="1" step="1" value="1"/>
+                    <input id="quantityRange" type="range" min="1" max="100" value="1" style="width:100%; margin-top:14px;" aria-label="Lot seçimi"/>
+                </div>
+
+                <div class="ft-numpad" style="margin-top:14px;">
+                    @foreach (var key in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "Sil", "0", "Temizle" })
+                    {
+                        <button type="button" data-numpad="@key">@key</button>
+                    }
+                </div>
+
+                <div class="ft-grid" style="margin-top:18px;">
+                    <div class="ft-panel-flat ft-stat">
+                        <span class="ft-stat-label">Tahmini Tutar</span>
+                        <p class="ft-stat-value" id="estimatedTotal">--</p>
+                    </div>
+                    <div class="ft-panel-flat ft-stat">
+                        <span class="ft-stat-label">İşlem Sonrası Bakiye</span>
+                        <p class="ft-stat-value" id="postBalance">--</p>
+                    </div>
+                </div>
+
+                <p class="ft-muted" id="orderMessage" style="min-height:22px; margin:18px 0 0;"></p>
+
+                <button class="ft-btn primary" id="confirmTrade" type="button" style="width:100%; margin-top:14px;">
+                    <span class="material-symbols-outlined">sync_alt</span>
+                    Emri Gönder
+                </button>
+            </div>
+        </aside>
+    </section>
+
+    <script src="/js/fintech-ui.js"></script>
+    <script>
+        (() => {
+            const csrfToken = document.querySelector('input[name="__RequestVerificationToken"]')?.value || "";
+            const initialBalance = Number("@Model.SimulationBalance.ToString(CultureInfo.InvariantCulture)");
+            let currentBalance = initialBalance;
+            const marketOpen = @Model.IsMarketOpen.ToString().ToLowerInvariant();
+            const stockRows = Array.from(document.querySelectorAll("[data-stock-row]"));
+            const categoryButtons = Array.from(document.querySelectorAll("[data-category-option]"));
+            const search = document.getElementById("stockSearch");
+            const drawer = document.getElementById("tradeDrawer");
+            const quantityInput = document.getElementById("orderQuantity");
+            const quantityRange = document.getElementById("quantityRange");
+            const confirmTrade = document.getElementById("confirmTrade");
+            const stockStore = new Map();
+            const state = { symbol: stockRows[0]?.dataset.symbol || "", side: "AL", price: 0 };
+
+            window.YTDFintech.bindDrawer(drawer);
+
+            function parseNumber(value) {
+                return Number(String(value || "0").replace(",", ".")) || 0;
+            }
+
+            function seededSeries(symbol, change) {
+                const seed = [...symbol].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+                return Array.from({ length: 12 }, (_, index) => {
+                    const wave = Math.sin((seed + index * 17) / 11) * 5;
+                    return 50 + wave + Number(change || 0) * index / 3;
+                });
+            }
+
+            function drawSparkline(row, quote) {
+                const svg = row.querySelector("[data-sparkline]");
+                if (!svg) return;
+                const values = seededSeries(row.dataset.symbol, quote?.changePercent || 0);
+                const line = window.YTDFintech.sparklinePath(values);
+                const fill = `${line} L120 38 L0 38 Z`;
+                svg.classList.toggle("ft-positive", Number(quote?.changePercent || 0) >= 0);
+                svg.classList.toggle("ft-negative", Number(quote?.changePercent || 0) < 0);
+                svg.querySelector(".line")?.setAttribute("d", line);
+                svg.querySelector(".fill")?.setAttribute("d", fill);
+                svg.querySelector(".fill")?.setAttribute("fill", Number(quote?.changePercent || 0) >= 0 ? "#00d084" : "#ff3b30");
+            }
+
+            function updateEstimate() {
+                const quantity = Math.max(1, Math.floor(parseNumber(quantityInput.value)));
+                quantityInput.value = quantity;
+                quantityRange.value = Math.min(Number(quantityRange.max), quantity);
+
+                const total = state.price > 0 ? state.price * quantity : 0;
+                const afterBalance = state.side === "AL"
+                    ? currentBalance - total
+                    : currentBalance + total;
+
+                document.getElementById("estimatedTotal").textContent = total > 0
+                    ? window.YTDFintech.money(total)
+                    : "Açılış fiyatında hesaplanacak";
+                document.getElementById("postBalance").textContent = total > 0
+                    ? window.YTDFintech.money(afterBalance)
+                    : window.YTDFintech.money(currentBalance);
+            }
+
+            function setSide(side) {
+                state.side = side;
+                document.querySelectorAll("[data-side]").forEach((button) => {
+                    button.setAttribute("aria-pressed", button.dataset.side === side ? "true" : "false");
+                });
+                confirmTrade.classList.toggle("danger", side === "SAT");
+                confirmTrade.classList.toggle("primary", side === "AL");
+                updateEstimate();
+            }
+
+            function openTrade(symbol) {
+                const row = stockRows.find(item => item.dataset.symbol === symbol) || stockRows[0];
+                if (!row) return;
+                const quote = stockStore.get(row.dataset.symbol);
+                state.symbol = row.dataset.symbol;
+                state.price = Number(quote?.price || row.dataset.price || 0);
+
+                document.getElementById("drawerSymbol").textContent = row.dataset.symbol;
+                document.getElementById("drawerName").textContent = row.querySelector(".ft-symbol span span")?.textContent || "";
+                document.getElementById("drawerPrice").textContent = state.price > 0 ? window.YTDFintech.money(state.price) : "Veri bekleniyor";
+                document.getElementById("drawerPosition").textContent = `${row.dataset.position || "0"} lot`;
+                document.getElementById("orderMessage").textContent = marketOpen
+                    ? ""
+                    : "Piyasa kapalıysa emir bekleyen emir olarak alınır.";
+                drawer.dataset.open = "true";
+                updateEstimate();
+            }
+
+            function applyFilters() {
+                const query = (search.value || "").trim().toLowerCase();
+                const category = categoryButtons.find(btn => btn.getAttribute("aria-pressed") === "true")?.dataset.categoryOption || "bist30";
+                let visible = 0;
+
+                stockRows.forEach((row) => {
+                    const matchesQuery = !query || row.dataset.symbol.toLowerCase().includes(query) || row.dataset.name.includes(query);
+                    const matchesCategory = category === "all" ||
+                        category === row.dataset.category ||
+                        (category === "bist30" && row.dataset.bist30 === "true");
+                    const show = matchesQuery && matchesCategory;
+                    row.style.display = show ? "" : "none";
+                    if (show) visible += 1;
+                });
+
+                document.getElementById("quoteCoverage").textContent = `${stockStore.size}/${visible || stockRows.length}`;
+            }
+
+            async function fetchQuotes(forceRefresh = false) {
+                try {
+                    const endpoint = forceRefresh ? "/api/stocks/bist100?refresh=true" : "/api/stocks/bist100";
+                    const response = await fetch(endpoint, {
+                        cache: "no-store",
+                        credentials: "same-origin",
+                        headers: { "Accept": "application/json" }
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.message || "Fiyat verisi alınamadı.");
+
+                    data.forEach((quote) => {
+                        const symbol = String(quote.symbol || "").toUpperCase();
+                        const row = stockRows.find(item => item.dataset.symbol === symbol);
+                        if (!row) return;
+
+                        const oldPrice = Number(row.dataset.price || 0);
+                        const price = Number(quote.price || 0);
+                        stockStore.set(symbol, quote);
+                        row.dataset.price = price.toString();
+                        row.querySelector("[data-price-text]").textContent = window.YTDFintech.money(price);
+                        row.querySelector("[data-updated-text]").textContent = quote.stale ? "Eski veri" : quote.delayed ? "Gecikmeli" : "Güncel";
+
+                        const change = Number(quote.changePercent || 0);
+                        const pill = row.querySelector("[data-change-pill]");
+                        pill.textContent = window.YTDFintech.percent(change);
+                        pill.classList.toggle("green", change >= 0);
+                        pill.classList.toggle("red", change < 0);
+                        drawSparkline(row, quote);
+
+                        if (oldPrice > 0 && oldPrice !== price) {
+                            row.classList.remove("price-flash-up", "price-flash-down");
+                            void row.offsetWidth;
+                            row.classList.add(price >= oldPrice ? "price-flash-up" : "price-flash-down");
+                        }
+                    });
+
+                    applyFilters();
+                } catch (error) {
+                    window.YTDFintech.showToast(error.message);
+                }
+            }
+
+            document.querySelectorAll("[data-open-trade]").forEach((button) => {
+                button.addEventListener("click", () => openTrade(button.dataset.symbol));
+            });
+
+            categoryButtons.forEach((button) => {
+                button.addEventListener("click", () => {
+                    categoryButtons.forEach(item => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
+                    applyFilters();
+                });
+            });
+
+            document.querySelectorAll("[data-side]").forEach((button) => {
+                button.addEventListener("click", () => setSide(button.dataset.side));
+            });
+
+            document.querySelectorAll("[data-numpad]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const key = button.dataset.numpad;
+                    if (key === "Temizle") quantityInput.value = "1";
+                    else if (key === "Sil") quantityInput.value = quantityInput.value.length > 1 ? quantityInput.value.slice(0, -1) : "1";
+                    else quantityInput.value = String(Math.max(1, Number(`${quantityInput.value || ""}${key}`)));
+                    updateEstimate();
+                });
+            });
+
+            search.addEventListener("input", applyFilters);
+            quantityInput.addEventListener("input", updateEstimate);
+            quantityRange.addEventListener("input", () => {
+                quantityInput.value = quantityRange.value;
+                updateEstimate();
+            });
+            document.getElementById("manualRefreshBtn").addEventListener("click", () => fetchQuotes(true));
+
+            confirmTrade.addEventListener("click", async () => {
+                const quantity = Math.max(1, Math.floor(parseNumber(quantityInput.value)));
+                confirmTrade.disabled = true;
+                document.getElementById("orderMessage").textContent = "Emir gönderiliyor...";
+
+                try {
+                    const response = await fetch("/Hisseler/Trade", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "RequestVerificationToken": csrfToken
+                        },
+                        body: JSON.stringify({
+                            symbol: state.symbol,
+                            side: state.side,
+                            quantity
+                        })
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.message || "İşlem gerçekleştirilemedi.");
+
+                    currentBalance = Number(data.balance ?? currentBalance);
+                    document.querySelectorAll("[data-balance-text]").forEach(node => node.textContent = data.balanceText || window.YTDFintech.money(currentBalance));
+
+                    const row = stockRows.find(item => item.dataset.symbol === data.symbol);
+                    if (row && data.positionQuantity !== undefined) {
+                        row.dataset.position = data.positionQuantity;
+                        document.getElementById("drawerPosition").textContent = `${data.positionQuantity} lot`;
+                    }
+                    if (data.totalTradesCount !== undefined) {
+                        document.querySelector("[data-trade-count]").textContent = data.totalTradesCount;
+                    }
+
+                    document.getElementById("orderMessage").textContent = data.message;
+                    window.YTDFintech.showToast(data.message);
+                    updateEstimate();
+                } catch (error) {
+                    document.getElementById("orderMessage").textContent = error.message;
+                } finally {
+                    confirmTrade.disabled = false;
+                }
+            });
+
+            setSide("AL");
+            applyFilters();
+            fetchQuotes();
+            setInterval(fetchQuotes, 5 * 60 * 1000);
+        })();
+    </script>
+</body>
+</html>

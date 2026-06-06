@@ -1,16 +1,32 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Cryptography;
+using System.Text;
 using YTDAkademi.Data;
 using YTDAkademi.Models;
 using YTDAkademi.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration.AddUserSecrets<Program>(optional: true);
+}
 
 // Add services to the container.
 builder.Services.AddMemoryCache();
 builder.Services.AddControllersWithViews();
+builder.Services.AddRouting(options =>
+{
+    options.LowercaseUrls = true;
+});
 
 // Register SQL Server Context
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -19,30 +35,94 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Email Configuration
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IPasswordHasher<KullaniciGiris>, PasswordHasher<KullaniciGiris>>();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+builder.Services.AddScoped<IHistoricalMarketDataService, HistoricalMarketDataService>();
+builder.Services.AddScoped<INewsAnalysisService, NewsAnalysisService>();
+builder.Services.Configure<HashidOptions>(builder.Configuration.GetSection(HashidOptions.SectionName));
+builder.Services.AddSingleton<IHashidService, HashidService>();
+builder.Services.AddScoped<IPiyasaServisi, PiyasaServisi>();
+builder.Services.AddScoped<IPortfoyServisi, PortfoyServisi>();
+builder.Services.AddScoped<ITradingService, TradingService>();
+builder.Services.AddHttpClient<IBistStockDataProvider, YahooFinanceBistStockDataProvider>(client =>
+{
+    client.BaseAddress = new Uri("https://query1.finance.yahoo.com/");
+    client.Timeout = TimeSpan.FromSeconds(20);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 YTDAkademi/1.0");
+    client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+});
+builder.Services.AddSingleton<IBistStockPriceService, BistStockPriceService>();
 
-// JWT Configuration
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+
+var googleOAuthSettings = GoogleOAuthSettings.FromConfiguration(builder.Configuration);
+builder.Services.AddSingleton(googleOAuthSettings);
+
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "YTDAkademi";
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "YTDAkademi_Users";
+var jwtExpireMinutes = int.TryParse(builder.Configuration["Jwt:ExpireMinutes"], out var expireMinutes) && expireMinutes > 0
+    ? expireMinutes
+    : 60;
+var configuredJwtKey = builder.Configuration["Jwt:Key"];
+var jwtKey = string.IsNullOrWhiteSpace(configuredJwtKey)
+    ? Convert.ToBase64String(RandomNumberGenerator.GetBytes(64))
+    : configuredJwtKey;
+
+builder.Services.Configure<JwtOptions>(options =>
+{
+    options.Key = jwtKey;
+    options.Issuer = jwtIssuer;
+    options.Audience = jwtAudience;
+    options.ExpireMinutes = jwtExpireMinutes;
+});
 builder.Services.AddScoped<IJwtService, JwtService>();
 
 // Authentication Configuration
-builder.Services.AddAuthentication(options =>
+var authBuilder = builder.Services.AddAuthentication(options =>
 {
-    options.DefaultScheme = "Cookies";
-    options.DefaultChallengeScheme = "Google";
-})
-.AddCookie("Cookies", options =>
+    options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+});
+
+authBuilder.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
 {
-    options.LoginPath = "/Home/Index"; // Unauthenticated → Landing Page
+    options.LoginPath = "/Home/Index";
     options.LogoutPath = "/Home/Index";
     options.ExpireTimeSpan = TimeSpan.FromDays(30);
-    options.SlidingExpiration = true; // Her istekte süre sıfırlanır
-})
-.AddGoogle("Google", options =>
+    options.SlidingExpiration = true;
+});
+
+authBuilder.AddCookie(AuthSchemes.GoogleExternal, options =>
 {
-    options.ClientId = builder.Configuration["Google:ClientId"] ?? "";
-    options.ClientSecret = builder.Configuration["Google:ClientSecret"] ?? "";
-})
-.AddJwtBearer(options =>
+    options.Cookie.Name = "YTDA.GoogleExternal";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+});
+
+if (googleOAuthSettings.IsConfigured)
+{
+    authBuilder.AddGoogle(options =>
+    {
+        options.ClientId = googleOAuthSettings.ClientId;
+        options.ClientSecret = googleOAuthSettings.ClientSecret;
+        options.CallbackPath = googleOAuthSettings.RemoteCallbackPath;
+        options.SignInScheme = AuthSchemes.GoogleExternal;
+        options.SaveTokens = false;
+        options.Scope.Clear();
+        options.Scope.Add("profile");
+        options.Scope.Add("email");
+        options.Events.OnRemoteFailure = context =>
+        {
+            context.HandleResponse();
+            context.Response.Redirect("/Home/Login?googleError=oauth_failed");
+            return Task.CompletedTask;
+        };
+    });
+}
+
+authBuilder.AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -50,122 +130,50 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-        ValidAudience = builder.Configuration["Jwt:Audience"],
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? ""))
+        ValidIssuer = jwtIssuer,
+        ValidAudience = jwtAudience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
     };
 });
 
-// Piyasa Verisi Arka Plan Servisi (BackgroundService)
-builder.Services.AddHostedService<YTDAkademi.Services.PiyasaVeriGuncelleyici>();
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
 
-// Ekonomik Takvim özelliği iptal edildi.
+// Piyasa Verisi Arka Plan Servisi (BackgroundService)
+builder.Services.AddHostedService<Bist100HistoricalDataHostedService>();
+builder.Services.AddHostedService<PiyasaVeriGuncelleyici>();
+builder.Services.AddHostedService<BistStockPriceRefreshHostedService>();
+builder.Services.AddHostedService<EmirGerceklestirmeServisi>();
+
 // Haber Akışı Arka Plan Servisi
-builder.Services.AddHostedService<YTDAkademi.Services.HaberGuncelleyici>();
+builder.Services.AddHostedService<HaberGuncelleyici>();
 
 // AI Servisini Singleton olarak ekleyelim
-builder.Services.AddSingleton<YTDAkademi.Services.PiyasaDuyarliligiAIServisi>();
+builder.Services.AddSingleton<PiyasaDuyarliligiAIServisi>();
+
+
 
 var app = builder.Build();
 
-// Ensure the database and tables are created
+// Apply EF Core migrations at startup so the database schema has a single source of truth.
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    context.Database.EnsureCreated();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
-    // EnsureCreated() mevcut DB'de yeni tablo eklemez. Tabloları elle oluştur.
     try
     {
-        context.Database.ExecuteSqlRaw(@"
-            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'PiyasaOzetleri')
-            BEGIN
-                CREATE TABLE PiyasaOzetleri (
-                    Id INT IDENTITY(1,1) PRIMARY KEY,
-                    Sembol NVARCHAR(50) NOT NULL,
-                    Baslik NVARCHAR(100) NOT NULL,
-                    Fiyat DECIMAL(18,4) NOT NULL DEFAULT 0,
-                    YuzdelikDegisim DECIMAL(8,2) NOT NULL DEFAULT 0,
-                    MiktarDegisim DECIMAL(18,4) NOT NULL DEFAULT 0,
-                    Trend INT NOT NULL DEFAULT 0,
-                    SonGuncelleme DATETIME2 NOT NULL DEFAULT GETUTCDATE()
-                );
-            END
-        ");
-
-        context.Database.ExecuteSqlRaw(@"
-            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'EkonomikTakvimEtkinlikleri')
-            BEGIN
-                CREATE TABLE EkonomikTakvimEtkinlikleri (
-                    Id INT IDENTITY(1,1) PRIMARY KEY,
-                    Baslik NVARCHAR(300) NOT NULL,
-                    Ulke NVARCHAR(10) NOT NULL DEFAULT 'TR',
-                    ParaBirimi NVARCHAR(10) NULL,
-                    Tarih DATETIME2 NOT NULL,
-                    OnemDerecesi INT NOT NULL DEFAULT 2,
-                    Beklenti NVARCHAR(100) NULL,
-                    Onceki NVARCHAR(100) NULL,
-                    Gerceklesen NVARCHAR(100) NULL,
-                    Kategori NVARCHAR(50) NULL,
-                    Degisim DECIMAL(18,6) NULL,
-                    DegisimYuzde DECIMAL(18,6) NULL,
-                    SonGuncelleme DATETIME2 NOT NULL DEFAULT GETUTCDATE()
-                );
-            END
-        ");
-
-        context.Database.ExecuteSqlRaw(@"
-            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'PiyasaHaberleri')
-            BEGIN
-                CREATE TABLE PiyasaHaberleri (
-                    Id INT IDENTITY(1,1) PRIMARY KEY,
-                    Baslik NVARCHAR(300) NOT NULL,
-                    Ozet NVARCHAR(MAX) NULL,
-                    Url NVARCHAR(MAX) NULL,
-                    Kaynak NVARCHAR(100) NULL,
-                    YayinTarihi DATETIME2 NOT NULL,
-                    Kategori NVARCHAR(50) NULL,
-                    SonGuncelleme DATETIME2 NOT NULL DEFAULT GETUTCDATE()
-                );
-            END
-        ");
-
-        context.Database.ExecuteSqlRaw(@"
-            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'MarketMovers')
-            BEGIN
-                CREATE TABLE MarketMovers (
-                    Id INT IDENTITY(1,1) PRIMARY KEY,
-                    Tarih DATETIME2 NOT NULL,
-                    Sembol NVARCHAR(50) NOT NULL,
-                    Baslik NVARCHAR(100) NOT NULL,
-                    Fiyat DECIMAL(18,4) NOT NULL,
-                    YuzdelikDegisim DECIMAL(8,2) NOT NULL,
-                    MiktarDegisim DECIMAL(18,4) NOT NULL,
-                    IsGainer BIT NOT NULL,
-                    Sira INT NOT NULL
-                );
-            END
-        ");
-
-        context.Database.ExecuteSqlRaw(@"
-            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'AIDuyarlilik')
-            BEGIN
-                CREATE TABLE AIDuyarlilik (
-                    Id INT IDENTITY(1,1) PRIMARY KEY,
-                    Tarih DATETIME2 NOT NULL,
-                    Vakit NVARCHAR(20) NOT NULL,
-                    HaberPuani REAL NOT NULL,
-                    EndeksDegisimi REAL NOT NULL,
-                    TahminEdilenDurum NVARCHAR(50) NOT NULL,
-                    AIOzet NVARCHAR(MAX) NOT NULL
-                );
-            END
-        ");
+        context.Database.Migrate();
+        await BistStockSeedService.SeedAsync(context);
     }
     catch (Exception ex)
     {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogWarning(ex, "Tablo kontrolleri sırasında hata oluştu.");
+        logger.LogError(ex, "Veritabani migration'lari uygulanamadi.");
+        throw;
     }
 }
 
@@ -173,7 +181,6 @@ using (var scope = app.Services.CreateScope())
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -184,11 +191,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();

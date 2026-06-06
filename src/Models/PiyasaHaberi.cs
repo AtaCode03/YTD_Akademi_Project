@@ -23,5 +23,7 @@ namespace YTDAkademi.Models
         public string? Kategori { get; set; }
         
         public DateTime SonGuncelleme { get; set; } = DateTime.UtcNow;
+
+        public virtual HaberAnalizi? Analiz { get; set; }
     }
 }

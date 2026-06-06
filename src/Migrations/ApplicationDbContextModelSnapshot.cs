@@ -37,8 +37,22 @@ namespace YTDAkademi.Migrations
                     b.Property<float>("EndeksDegisimi")
                         .HasColumnType("real");
 
+                    b.Property<int>("GuvenSkoru")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HaberEtkisi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<float>("HaberPuani")
                         .HasColumnType("real");
+
+                    b.Property<bool>("HasEnoughData")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RiskFaktorleri")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TahminEdilenDurum")
                         .IsRequired()
@@ -48,7 +62,16 @@ namespace YTDAkademi.Migrations
                     b.Property<DateTime>("Tarih")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("TeknikAnalizOzeti")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Vakit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("YatirimKarari")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -56,6 +79,149 @@ namespace YTDAkademi.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AIDuyarlilik");
+                });
+
+            modelBuilder.Entity("YTDAkademi.Models.BekleyenEmir", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("BlokeTutar")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<string>("Durum")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("EmirTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("IslemTipi")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("Miktar")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sembol")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("TahminiFiyat")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Durum", "EmirTarihi");
+
+                    b.HasIndex("UserId", "Durum");
+
+                    b.ToTable("BekleyenEmir");
+                });
+
+            modelBuilder.Entity("YTDAkademi.Models.Bist100HistoricalPrice", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Close")
+                        .HasColumnType("decimal(18, 4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("DailyReturnPercent")
+                        .HasColumnType("decimal(9, 4)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("High")
+                        .HasColumnType("decimal(18, 4)");
+
+                    b.Property<decimal>("Low")
+                        .HasColumnType("decimal(18, 4)");
+
+                    b.Property<decimal>("Open")
+                        .HasColumnType("decimal(18, 4)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("VolatilityPercent")
+                        .HasColumnType("decimal(9, 4)");
+
+                    b.Property<long>("Volume")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date")
+                        .IsUnique();
+
+                    b.ToTable("Bist100HistoricalPrices");
+                });
+
+            modelBuilder.Entity("YTDAkademi.Models.BistStock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsBist30")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SectorKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("SectorName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Symbol")
+                        .IsUnique();
+
+                    b.ToTable("BistStocks");
                 });
 
             modelBuilder.Entity("YTDAkademi.Models.EgitimDers", b =>
@@ -88,6 +254,49 @@ namespace YTDAkademi.Migrations
                     b.ToTable("EgitimDersleri");
                 });
 
+            modelBuilder.Entity("YTDAkademi.Models.HaberAnalizi", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("AnalyzedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FilterReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsLowQuality")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsManipulative")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("OnemDerecesi")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PiyasaHaberiId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sentiment")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("SentimentScore")
+                        .HasColumnType("decimal(5, 4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PiyasaHaberiId")
+                        .IsUnique();
+
+                    b.ToTable("HaberAnalizleri");
+                });
+
             modelBuilder.Entity("YTDAkademi.Models.IslemGecmisi", b =>
                 {
                     b.Property<long>("Id")
@@ -97,6 +306,11 @@ namespace YTDAkademi.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<decimal>("Fiyat")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18, 4)");
+
+                    b.Property<decimal>("GerceklesenKarZarar")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18, 2)");
 
                     b.Property<string>("IslemTipi")
@@ -116,6 +330,7 @@ namespace YTDAkademi.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("ToplamTutar")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18, 2)");
 
                     b.Property<Guid>("UserId")
@@ -190,6 +405,20 @@ namespace YTDAkademi.Migrations
                     b.ToTable("KullaniciBilgileri");
                 });
 
+            modelBuilder.Entity("YTDAkademi.Models.KullaniciCuzdan", b =>
+                {
+                    b.Property<Guid>("KullaniciId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CashBalance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.HasKey("KullaniciId");
+
+                    b.ToTable("KullaniciCuzdan");
+                });
+
             modelBuilder.Entity("YTDAkademi.Models.KullaniciGiris", b =>
                 {
                     b.Property<Guid>("Id")
@@ -261,6 +490,42 @@ namespace YTDAkademi.Migrations
                     b.ToTable("KullaniciGiris");
                 });
 
+            modelBuilder.Entity("YTDAkademi.Models.KullaniciHisseTercihi", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal?>("AlertPrice")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsWatched")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Sembol")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Sembol")
+                        .IsUnique();
+
+                    b.ToTable("KullaniciHisseTercihleri");
+                });
+
             modelBuilder.Entity("YTDAkademi.Models.KullaniciPortfoy", b =>
                 {
                     b.Property<long>("Id")
@@ -273,7 +538,8 @@ namespace YTDAkademi.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("OrtalamaMaliyet")
-                        .HasColumnType("decimal(18, 2)");
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18, 6)");
 
                     b.Property<string>("Sembol")
                         .IsRequired()
@@ -285,7 +551,8 @@ namespace YTDAkademi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "Sembol")
+                        .IsUnique();
 
                     b.ToTable("KullaniciPortfoy");
                 });
@@ -319,6 +586,11 @@ namespace YTDAkademi.Migrations
 
                     b.Property<int>("Sira")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("SonGuncelleme")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
 
                     b.Property<DateTime>("Tarih")
                         .HasColumnType("datetime2");
@@ -359,12 +631,16 @@ namespace YTDAkademi.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Url")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("YayinTarihi")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Url")
+                        .IsUnique()
+                        .HasFilter("[Url] IS NOT NULL");
 
                     b.ToTable("PiyasaHaberleri");
                 });
@@ -404,7 +680,82 @@ namespace YTDAkademi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Sembol")
+                        .IsUnique();
+
                     b.ToTable("PiyasaOzetleri");
+                });
+
+            modelBuilder.Entity("YTDAkademi.Models.UserRefreshToken", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedByIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReplacedByTokenHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime?>("ReuseDetectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RevokedByIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserRefreshTokens");
+                });
+
+            modelBuilder.Entity("YTDAkademi.Models.BekleyenEmir", b =>
+                {
+                    b.HasOne("YTDAkademi.Models.KullaniciGiris", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("YTDAkademi.Models.HaberAnalizi", b =>
+                {
+                    b.HasOne("YTDAkademi.Models.PiyasaHaberi", "Haber")
+                        .WithOne("Analiz")
+                        .HasForeignKey("YTDAkademi.Models.HaberAnalizi", "PiyasaHaberiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Haber");
                 });
 
             modelBuilder.Entity("YTDAkademi.Models.IslemGecmisi", b =>
@@ -429,6 +780,28 @@ namespace YTDAkademi.Migrations
                     b.Navigation("Giriş");
                 });
 
+            modelBuilder.Entity("YTDAkademi.Models.KullaniciCuzdan", b =>
+                {
+                    b.HasOne("YTDAkademi.Models.KullaniciGiris", "Kullanici")
+                        .WithOne("Cuzdan")
+                        .HasForeignKey("YTDAkademi.Models.KullaniciCuzdan", "KullaniciId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kullanici");
+                });
+
+            modelBuilder.Entity("YTDAkademi.Models.KullaniciHisseTercihi", b =>
+                {
+                    b.HasOne("YTDAkademi.Models.KullaniciGiris", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("YTDAkademi.Models.KullaniciPortfoy", b =>
                 {
                     b.HasOne("YTDAkademi.Models.KullaniciGiris", "User")
@@ -440,9 +813,29 @@ namespace YTDAkademi.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("YTDAkademi.Models.UserRefreshToken", b =>
+                {
+                    b.HasOne("YTDAkademi.Models.KullaniciGiris", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("YTDAkademi.Models.KullaniciGiris", b =>
                 {
                     b.Navigation("Bilgileri");
+
+                    b.Navigation("Cuzdan");
+
+                    b.Navigation("RefreshTokens");
+                });
+
+            modelBuilder.Entity("YTDAkademi.Models.PiyasaHaberi", b =>
+                {
+                    b.Navigation("Analiz");
                 });
 #pragma warning restore 612, 618
         }

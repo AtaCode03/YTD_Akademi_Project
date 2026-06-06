@@ -44,5 +44,7 @@ namespace YTDAkademi.Models
 
         // Navigation Property - Relational link to Info
         public virtual KullaniciBilgileri? Bilgileri { get; set; }
+        public virtual KullaniciCuzdan? Cuzdan { get; set; }
+        public virtual ICollection<UserRefreshToken> RefreshTokens { get; set; } = new List<UserRefreshToken>();
     }
 }
